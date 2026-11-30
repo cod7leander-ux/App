@@ -133,3 +133,15 @@ This document defines the target design; it does not claim every screen is imple
 - Currency conversion and converted totals must use a clearly identified, current exchange-rate source when available; otherwise show original-currency totals or an unavailable rate state.
 - Format currency values according to the selected locale and currency.
 
+
+
+## Calendar systems
+**Selected: Persian (Jalali) and Gregorian calendars, with Persian as the default.**
+
+- Use the Persian/Jalali calendar as the default throughout the app.
+- Support switching to the Gregorian calendar in Settings.
+- Where useful, show the equivalent date from the other calendar.
+- Ensure date picking, recurring tasks, reminders, reports, and date ranges behave consistently across both calendar systems.
+- Format dates and weekdays according to the active language and selected calendar.
+- Do not approximate calendar conversions; use a reliable calendar implementation and test leap years and year boundaries.
+
