@@ -1,0 +1,102 @@
+package com.nexora.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
+import org.json.JSONArray
+import java.util.UUID
+
+@Entity(tableName = "tasks")
+data class TaskEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val time: String,
+    val done: Boolean = false
+)
+
+@Dao
+interface TaskDao {
+    @Query("SELECT * FROM tasks ORDER BY rowid DESC")
+    fun observeAll(): Flow<List<TaskEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(task: TaskEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(tasks: List<TaskEntity>)
+
+    @Query("UPDATE tasks SET done = :done WHERE id = :id")
+    suspend fun setCompleted(id: String, done: Boolean)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("SELECT COUNT(*) FROM tasks")
+    suspend fun count(): Int
+}
+
+@Database(entities = [TaskEntity::class], version = 1, exportSchema = true)
+abstract class NexoraDatabase : RoomDatabase() {
+    abstract fun taskDao(): TaskDao
+
+    companion object {
+        @Volatile private var INSTANCE: NexoraDatabase? = null
+
+        fun getInstance(context: Context): NexoraDatabase =
+            INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    NexoraDatabase::class.java,
+                    "nexora.db"
+                ).build().also { INSTANCE = it }
+            }
+    }
+}
+
+class TaskRepository(private val dao: TaskDao) {
+    fun observeTasks(): Flow<List<TaskEntity>> = dao.observeAll()
+
+    suspend fun addTask(title: String, time: String) {
+        if (title.isBlank()) return
+        dao.insert(TaskEntity(UUID.randomUUID().toString(), title.trim(), time.trim().ifBlank { "Anytime" }))
+    }
+
+    suspend fun setCompleted(id: String, completed: Boolean) = dao.setCompleted(id, completed)
+    suspend fun deleteTask(id: String) = dao.deleteById(id)
+
+    /** One-time, non-destructive import from the first prototype's SharedPreferences. */
+    suspend fun importLegacyTasksOnce(preferences: SharedPreferences) {
+        if (preferences.getBoolean("room_task_import_v1", false)) return
+        val raw = preferences.getString("tasks_v1", null)
+        if (!raw.isNullOrBlank() && dao.count() == 0) {
+            val imported = runCatching {
+                val array = JSONArray(raw)
+                buildList {
+                    for (index in 0 until array.length()) {
+                        val item = array.getJSONObject(index)
+                        val title = item.optString("title").trim()
+                        if (title.isNotBlank()) add(
+                            TaskEntity(
+                                id = UUID.randomUUID().toString(),
+                                title = title,
+                                time = item.optString("time").ifBlank { "Anytime" },
+                                done = item.optBoolean("done")
+                            )
+                        )
+                    }
+                }
+            }.getOrElse { emptyList() }
+            if (imported.isNotEmpty()) dao.insertAll(imported)
+        }
+        preferences.edit().putBoolean("room_task_import_v1", true).apply()
+    }
+}
