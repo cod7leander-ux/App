@@ -88,7 +88,7 @@ private fun NexoraApp() {
                     if (tasks.isEmpty()) {
                         Text("Nothing planned yet. Add your first task.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 18.dp))
                     }
-                    tasks.forEachIndexed { index, task ->
+                    tasks.forEach { task ->
                         TaskRow(
                             task = task,
                             onToggle = { scope.launch { repository.setCompleted(task.id, !task.done) } },
@@ -200,7 +200,7 @@ private fun SectionTitle(title: String, action: String) {
 }
 
 @Composable
-private fun TaskRow(task: DemoTask, onToggle: () -> Unit, onDelete: () -> Unit) {
+private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xCC191626))
             .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(17.dp))
