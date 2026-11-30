@@ -53,3 +53,14 @@ A premium, data-driven personal operating system. The experience should feel lik
 Home, Planner, Goals, NEXORA AI, Profile/Settings, Tasks, Habits, Projects, Notes, Finance, and Analytics.
 
 This document defines the target design; it does not claim every screen is implemented.
+
+
+## Language and localization
+**Selected: Persian and English, switchable in Settings.**
+
+- Provide complete Persian and English UI translations.
+- Persian uses right-to-left layout; English uses left-to-right layout.
+- Changing language in Settings updates the entire app consistently, including navigation, dialogs, dates, number formatting, empty states, and notifications where supported.
+- Do not mix languages unintentionally or hard-code user-facing strings in composables.
+- Validate layout behavior in both RTL and LTR, including charts, tables, icons, and form fields.
+
