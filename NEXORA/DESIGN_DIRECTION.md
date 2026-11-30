@@ -262,3 +262,16 @@ This document defines the target design; it does not claim every screen is imple
 - Keep all habit records local by default and request explicit consent before sharing relevant data with online AI.
 - Handle missed days and pauses transparently; never fabricate streaks or progress.
 
+
+
+## Tasks feature scope
+**Selected: Advanced task management with optional AI planning.**
+
+- Support task title, description, due date/time, priority, category, tags, subtasks, recurrence, and multiple reminders.
+- Provide search, filters, overdue states, snooze, completion history, and archive/soft-delete behavior.
+- Support linking tasks to goals and projects.
+- Offer optional AI-assisted prioritization, overdue-task analysis, and daily/weekly planning when online AI is configured.
+- AI may recommend changes but must not reschedule, reprioritize, or complete tasks without explicit user confirmation.
+- Keep task data local and persistent; schedule reminders through supported Android APIs and report permission or scheduling failures honestly.
+- Show accurate task counts and progress based on real records only.
+
