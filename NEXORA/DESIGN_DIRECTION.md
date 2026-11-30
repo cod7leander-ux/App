@@ -76,3 +76,12 @@ This document defines the target design; it does not claim every screen is imple
 - Do not transmit personal data to remote services unless a future feature explicitly requires it and the user is clearly informed and consents.
 - AI features that require a remote provider must be optional, clearly disclosed, and must not silently upload personal data.
 
+
+
+## App access and lock screen
+**Selected: No in-app lock; open directly to the app.**
+
+- Do not require a PIN, password, fingerprint, or face authentication to enter NEXORA.
+- Keep Android device-level security under the user's control.
+- Do not show a fake lock screen or placeholder biometric prompt.
+
