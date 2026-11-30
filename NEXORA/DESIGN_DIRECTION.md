@@ -64,3 +64,15 @@ This document defines the target design; it does not claim every screen is imple
 - Do not mix languages unintentionally or hard-code user-facing strings in composables.
 - Validate layout behavior in both RTL and LTR, including charts, tables, icons, and form fields.
 
+
+
+## Data storage and privacy
+**Selected: Local device storage only.**
+
+- Store user data on the Android device; the core app must work offline.
+- Do not require accounts, cloud storage, or cloud synchronization.
+- Keep data persistent across app restarts and device reboots.
+- Provide clear, user-controlled local export and restore/backup options where feasible.
+- Do not transmit personal data to remote services unless a future feature explicitly requires it and the user is clearly informed and consents.
+- AI features that require a remote provider must be optional, clearly disclosed, and must not silently upload personal data.
+
