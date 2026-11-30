@@ -24,7 +24,7 @@ The offline assistant is an early functional foundation, not yet an on-device ge
 - Complete Persian/English localization and RTL/LTR validation across the app.
 - On-device language-model runtime, model selection/download, and performance adaptation for different devices.
 - Expanded AI context adapters, richer local retrieval, validated action proposals, and confirmation/undo flows.
-- Automated tests for app data, assistant behavior, privacy boundaries, and UI.
+- Initial unit tests for offline assistant task summaries and empty states; database, migration, privacy-boundary, and UI test coverage remains to be expanded.
 - Release signing and a verified release APK.
 
 ## Privacy and architecture principles
