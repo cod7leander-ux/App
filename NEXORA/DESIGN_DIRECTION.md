@@ -96,3 +96,15 @@ This document defines the target design; it does not claim every screen is imple
 - Preserve the NEXORA visual identity, including restrained violet accents and accessible contrast, in both themes.
 - Avoid a fake toggle: all screens and components must respond consistently to the selected theme.
 
+
+
+## Notifications and reminders
+**Selected: Basic notifications for tasks, goals, and habits.**
+
+- Provide useful reminders for tasks, goals, and habits using Android notifications.
+- Keep the initial notification experience simple, with sensible defaults rather than a large set of per-item scheduling controls.
+- Respect Android notification permission requirements and clearly explain when permission is needed.
+- Allow users to enable or disable notifications in Settings.
+- Schedule reminders locally where possible so core reminders do not depend on cloud services.
+- Never imply a notification was scheduled if the required permission or scheduling operation failed.
+
