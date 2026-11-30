@@ -196,3 +196,15 @@ This document defines the target design; it does not claim every screen is imple
 - Widgets must remain optional, privacy-conscious, and lightweight; do not expose sensitive journal or finance details by default.
 - Clearly handle empty states and stale data; never display fabricated metrics.
 
+
+
+## Global search
+**Selected: Smart global search across all personal workspace content.**
+
+- Provide one global search entry point across tasks, goals, habits, projects, notes, and journal entries.
+- Search local on-device data by default; it must work offline.
+- Support useful filters such as content type, date, and completion/status where applicable.
+- Rank exact and relevant matches sensibly, highlight matched terms, and provide clear empty states.
+- Respect archived/deleted item behavior and user privacy.
+- Do not send search queries or personal content to online AI services unless the user explicitly chooses an AI-assisted search and is informed what will be shared.
+
