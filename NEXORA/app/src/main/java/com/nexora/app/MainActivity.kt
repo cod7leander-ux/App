@@ -85,11 +85,7 @@ private fun NexoraApp() {
 
     LaunchedEffect(Unit) {
         val stored = withContext(Dispatchers.IO) { prefs.getString(TASKS_KEY, null) }
-        tasks = loadTasks(stored) ?: listOf(
-            DemoTask("Review today's priorities", "09:30"),
-            DemoTask("Work on a personal project", "13:00"),
-            DemoTask("Read for 20 minutes", "20:00")
-        )
+        tasks = loadTasks(stored) ?: emptyList()
         dataLoaded = true
     }
     LaunchedEffect(tasks, dataLoaded) {
@@ -133,11 +129,9 @@ private fun NexoraApp() {
                         Spacer(Modifier.height(9.dp))
                     }
                     Spacer(Modifier.height(22.dp))
-                    SectionTitle("Your orbit", "This week")
-                    Spacer(Modifier.height(12.dp))
-                    OrbitStats()
-                    Spacer(Modifier.height(22.dp))
                     AiBanner { selected = "AI" }
+                } else if (selected == "AI") {
+                    NexoraAiScreen(tasks.map { com.nexora.app.ai.AiTaskRecord(it.title, it.time, it.done) })
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
