@@ -183,3 +183,16 @@ This document defines the target design; it does not claim every screen is imple
 - Do not show fake loading progress; only display loading when real initialization work is happening.
 - Ensure startup remains fast on supported devices and that returning users reach their content promptly.
 
+
+
+## Android home-screen widgets
+**Selected: Yes — polished widgets in multiple sizes.**
+
+- Provide Android home-screen widgets in multiple supported sizes.
+- Show useful at-a-glance information such as today's priority tasks and daily progress, sourced only from the user's real local data.
+- Support quick actions only where Android widget APIs allow them reliably.
+- Refresh widget content when relevant app data changes and through supported Android update mechanisms.
+- Keep widgets visually consistent with NEXORA's dark/light/system themes and readable in different launcher environments.
+- Widgets must remain optional, privacy-conscious, and lightweight; do not expose sensitive journal or finance details by default.
+- Clearly handle empty states and stale data; never display fabricated metrics.
+
