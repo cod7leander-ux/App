@@ -26,7 +26,7 @@ class OfflineNexoraAssistantTest {
     @Test
     fun reportsEmptyStateWithoutInventingTasks() {
         val reply = assistant.reply("show my tasks", AiWorkspaceSnapshot())
-        assertTrue(reply.text.contains("no tasks", ignoreCase = true))
+        assertTrue(reply.text.contains("tasks yet", ignoreCase = true))
     }
 
     @Test
