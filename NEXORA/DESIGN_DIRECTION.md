@@ -145,3 +145,17 @@ This document defines the target design; it does not claim every screen is imple
 - Format dates and weekdays according to the active language and selected calendar.
 - Do not approximate calendar conversions; use a reliable calendar implementation and test leap years and year boundaries.
 
+
+
+## Motion and performance
+**Selected: Rich, advanced animations with a strict no-slowdown requirement.**
+
+- Use polished motion, transitions, micro-interactions, and data visualizations throughout the app where they improve clarity and feedback.
+- Animation must never block interaction or make the app feel slower.
+- Prefer efficient Compose animations, GPU-friendly effects, and lifecycle-aware motion.
+- Respect Android animation scale/accessibility settings and provide reduced-motion behavior.
+- Avoid expensive blur, overdraw, continuous background animation, and unnecessary recomposition.
+- Keep scrolling, navigation, touch response, and screen startup smooth on supported mid-range Android devices.
+- Profile performance on real devices; reduce or disable costly effects adaptively rather than compromising core responsiveness.
+- Never trade data accuracy, accessibility, or battery efficiency for visual effects.
+
