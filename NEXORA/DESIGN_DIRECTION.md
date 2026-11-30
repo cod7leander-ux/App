@@ -208,3 +208,15 @@ This document defines the target design; it does not claim every screen is imple
 - Respect archived/deleted item behavior and user privacy.
 - Do not send search queries or personal content to online AI services unless the user explicitly chooses an AI-assisted search and is informed what will be shared.
 
+
+
+## Report export formats
+**Selected: PDF, Excel, and CSV.**
+
+- Allow users to export relevant reports and personal records as PDF, Excel-compatible spreadsheets, and CSV.
+- Include clear date ranges, labels, and currency/calendar context in exported reports.
+- Export only the data the user selects; do not silently include unrelated private content.
+- Generate files locally where feasible and provide honest success/failure feedback.
+- Ensure Persian text and right-to-left layouts render correctly in PDF and spreadsheet exports.
+- Never claim an export succeeded unless the file was actually created.
+
