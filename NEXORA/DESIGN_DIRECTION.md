@@ -248,3 +248,17 @@ This document defines the target design; it does not claim every screen is imple
 - AI features must respect the app's privacy rules and require explicit consent before sending relevant goal information online.
 
 
+
+
+## Habits feature scope
+**Selected: Advanced habit tracking with AI-assisted insights.**
+
+- Let users create custom habits with schedules, categories, and optional targets.
+- Support daily and weekly tracking, completion history, calendar views, and accurate streak calculations.
+- Provide local reminders and useful progress statistics based on recorded activity.
+- Include charts for consistency and trends, with clear empty states when history is insufficient.
+- Offer optional AI analysis and practical suggestions based on the user's habit history when online AI is configured.
+- AI suggestions must remain optional and must not shame users, make medical claims, or modify habit schedules without confirmation.
+- Keep all habit records local by default and request explicit consent before sharing relevant data with online AI.
+- Handle missed days and pauses transparently; never fabricate streaks or progress.
+
