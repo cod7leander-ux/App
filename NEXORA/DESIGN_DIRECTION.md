@@ -235,13 +235,16 @@ This document defines the target design; it does not claim every screen is imple
 
 
 ## Goals feature scope
-**Selected: Professional goals management.**
+**Selected: Advanced goals management with AI-assisted planning and analytics.**
 
 - Each goal supports a title, description, category, start date, target date, priority, and status.
 - Support measurable progress and milestones with individual completion states.
 - Allow linking relevant tasks and showing their relationship to the goal.
-- Provide clear progress summaries and a history of meaningful changes.
+- Provide progress charts, useful summaries, and a history of meaningful changes based on actual local data.
 - Support pause, resume, completion, and archive states without losing history.
+- Offer optional AI analysis of goal progress and suggestions for actionable plans when online AI is configured.
+- AI suggestions must be clearly identified as suggestions; never modify goals or tasks without user confirmation.
 - Keep goal data local and persistent; show empty states rather than invented progress.
-- Detailed AI coaching and predictive analysis are not part of this selected baseline scope.
+- AI features must respect the app's privacy rules and require explicit consent before sending relevant goal information online.
+
 
