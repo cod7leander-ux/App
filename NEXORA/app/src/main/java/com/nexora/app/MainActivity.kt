@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,10 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -40,7 +38,6 @@ private val Lilac = Color(0xFFC6AEFF)
 private val Muted = Color(0xFF9690A8)
 private val White = Color(0xFFF7F4FF)
 private const val PREFS_NAME = "nexora_local_data"
-private const val TASKS_KEY = "tasks_v1"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,47 +48,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class DemoTask(val title: String, val time: String, val done: Boolean = false)
-
-private fun loadTasks(raw: String?): List<DemoTask>? {
-    if (raw.isNullOrBlank()) return null
-    return try {
-        val array = JSONArray(raw)
-        buildList {
-            for (i in 0 until array.length()) {
-                val item = array.getJSONObject(i)
-                add(DemoTask(item.optString("title"), item.optString("time"), item.optBoolean("done")))
-            }
-        }
-    } catch (_: Exception) { null }
-}
-
-private fun saveTasks(tasks: List<DemoTask>): String {
-    val array = JSONArray()
-    tasks.forEach { task ->
-        array.put(JSONObject().put("title", task.title).put("time", task.time).put("done", task.done))
-    }
-    return array.toString()
-}
-
 @Composable
 private fun NexoraApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE) }
+    val repository = remember { TaskRepository(NexoraDatabase.getInstance(context).taskDao()) }
+    val tasks by repository.observeTasks().collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
     var selected by remember { mutableStateOf("Home") }
-    var tasks by remember { mutableStateOf(emptyList<DemoTask>()) }
-    var dataLoaded by remember { mutableStateOf(false) }
     var showAddTask by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        val stored = withContext(Dispatchers.IO) { prefs.getString(TASKS_KEY, null) }
-        tasks = loadTasks(stored) ?: emptyList()
-        dataLoaded = true
-    }
-    LaunchedEffect(tasks, dataLoaded) {
-        if (dataLoaded) withContext(Dispatchers.IO) {
-            prefs.edit().putString(TASKS_KEY, saveTasks(tasks)).apply()
-        }
+    LaunchedEffect(repository) {
+        repository.importLegacyTasksOnce(prefs)
     }
 
     val completed = tasks.count { it.done }
@@ -123,8 +91,8 @@ private fun NexoraApp() {
                     tasks.forEachIndexed { index, task ->
                         TaskRow(
                             task = task,
-                            onToggle = { tasks = tasks.toMutableList().also { it[index] = task.copy(done = !task.done) } },
-                            onDelete = { tasks = tasks.filterIndexed { i, _ -> i != index } }
+                            onToggle = { scope.launch { repository.setCompleted(task.id, !task.done) } },
+                            onDelete = { scope.launch { repository.deleteTask(task.id) } }
                         )
                         Spacer(Modifier.height(9.dp))
                     }
@@ -142,7 +110,7 @@ private fun NexoraApp() {
             AddTaskDialog(
                 onDismiss = { showAddTask = false },
                 onAdd = { title, time ->
-                    tasks = tasks + DemoTask(title.trim(), time.trim().ifBlank { "Anytime" })
+                    scope.launch { repository.addTask(title.trim(), time.trim().ifBlank { "Anytime" }) }
                     showAddTask = false
                 }
             )
