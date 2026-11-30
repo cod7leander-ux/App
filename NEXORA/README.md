@@ -2,20 +2,34 @@
 
 **Tagline:** Take Control of Your Life.
 
-NEXORA is an Android-first personal life-management app for planning, goals, tasks, habits, notes, projects, personal finance, analytics, and an AI planning companion.
+NEXORA is an Android-first, offline-first personal life-management app for tasks, goals, habits, planning, notes, projects, personal finance, analytics, and a reusable AI assistant foundation.
 
 ## Current implementation
 - Native Android application using Kotlin and Jetpack Compose.
 - Dark violet visual foundation and a first dashboard composition.
-- Interactive sample task completion state.
-- Bottom navigation shell for Home, Planner, Goals, AI, and Profile.
+- Task creation, completion, deletion, and local persistence using SharedPreferences with JSON.
+- Dashboard progress calculated from the user's saved tasks; new installs start with an honest empty state.
+- First NEXORA AI chat screen connected to saved task data.
+- Reusable, app-neutral `NexoraAssistant` interface and deterministic offline assistant foundation in `app/src/main/java/com/nexora/app/ai`.
+- Initial assistant can answer basic Persian/English questions about task counts and completion using only the local workspace snapshot passed by the app. It performs no network calls and is clearly identified as rule-based, not a large language model.
 - GitHub Actions workflow configured to attempt a debug APK build.
 
-## Not implemented yet
-- Room-backed persistence and migrations.
-- Full feature screens and data flows.
-- Persian/English localization and complete RTL/LTR validation.
-- Real AI backend integration, authentication, cloud sync, and secure provider configuration.
-- Release signing and a verified APK.
+## Important implementation status
+The offline assistant is an early functional foundation, not yet an on-device generative language model. A compatible local model runtime, model download/packaging flow, and model-backed conversational generation are future milestones. The assistant currently understands only a limited set of intents about tasks.
 
-Dashboard task data is currently sample in-memory state and resets when the process restarts. The CI workflow must pass before this scaffold is considered build-verified.
+## Not implemented yet
+- Room-backed persistence, repositories, and database migrations.
+- Full advanced feature screens and data flows for goals, habits, planner, projects, notes/journal, finance, and analytics.
+- Complete Persian/English localization and RTL/LTR validation across the app.
+- On-device language-model runtime, model selection/download, and performance adaptation for different devices.
+- Expanded AI context adapters, richer local retrieval, validated action proposals, and confirmation/undo flows.
+- Automated tests for app data, assistant behavior, privacy boundaries, and UI.
+- Release signing and a verified release APK.
+
+## Privacy and architecture principles
+- Core personal data and the first assistant milestone remain on-device.
+- The assistant only sees the data explicitly passed to it by the host app; it has no unrestricted database, network, or device access.
+- Future model-generated actions must go through typed app operations, validation, and user confirmation.
+- Any future online AI capability must be optional, clearly disclosed, and consent-based. Provider secrets must never be embedded in the Android app.
+
+The repository is under active development. A successful CI run is required before describing a build as verified.
