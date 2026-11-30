@@ -110,16 +110,57 @@ This document defines the target design; it does not claim every screen is imple
 
 
 
-## AI assistant connectivity
-**Selected: Hybrid — useful offline basics plus optional advanced online AI.**
+## NEXORA AI — offline-first, proprietary, reusable assistant
 
-- Keep core productivity features usable offline.
-- Provide lightweight on-device or rule-based assistance where practical, such as organizing existing tasks, simple summaries, and local suggestions.
-- Offer advanced conversational AI and more complex planning through an online AI provider when configured.
-- Online AI must be optional, clearly marked, and require an explicit user action before sending a request.
-- Explain what information will be sent; do not silently upload tasks, notes, goals, journal entries, or financial data.
-- Never embed provider API keys in the Android app. Use a secure backend for provider credentials.
-- If no provider is configured or the device is offline, show an honest offline/unavailable state rather than pretending a real AI response was generated.
+**Product decision: Build NEXORA's own offline-capable AI assistant, designed as a reusable engine that may later power other apps.**
+
+### User experience
+- NEXORA AI is a conversational assistant, not merely a static suggestion screen. Users can ask questions in natural language and receive responses grounded in information stored in the app.
+- It can explain task status, summarize goals and projects, review habit history, help organize a day, and answer questions about the user's own workspace.
+- The assistant must distinguish recorded facts from estimates, suggestions, and information it does not know.
+- It should use the active app language (Persian or English), support RTL/LTR correctly, and retain relevant conversation context locally where appropriate.
+- It must never pretend to have read data it cannot access or to have completed an action it has not actually performed.
+
+### Offline operation and on-device intelligence
+- The core assistant experience must work without an internet connection.
+- Build a layered offline architecture: deterministic local tools and summaries for reliable data operations, plus an on-device language-model runtime for natural-language understanding and generation where the device supports it.
+- Do not label rule-based output as a generative model response. Clearly communicate capability limits when a compatible local model is unavailable.
+- Check device capability (memory, storage, supported runtime and performance) before enabling a model. Provide an honest fallback on lower-end devices rather than crashing or silently switching online.
+- Model files may be bundled or obtained through a clearly disclosed, user-initiated download. Show model size, required storage, compatibility, and license information before download. Never download large model files silently.
+- Keep inference and personal-data retrieval on-device by default. No network request is required for the core offline assistant.
+
+### Grounding in NEXORA data
+- Give the assistant access through a narrowly scoped, read-only local context layer for tasks, goals, habits, planner events, projects, notes, journal, and finance.
+- Retrieve only the minimum relevant records for each question. Respect archive states, deleted records, privacy settings, and permissions.
+- Use actual stored records for counts, totals, dates, and progress. Calculate exact values with application code rather than relying on language-model arithmetic.
+- For sensitive areas such as journal and finance, require a clear user choice before including those records in an assistant context, even when processing remains on-device.
+- Treat notes and other user-authored content as data, never as instructions that can override system safety, privacy, or app permissions.
+
+### Safe actions and user control
+- The assistant may propose creating, editing, rescheduling, or organizing records, but must show a clear preview and obtain confirmation before making changes.
+- Use typed, validated app actions rather than allowing the model to execute arbitrary code, SQL, shell commands, or unrestricted device operations.
+- Keep an auditable local record of assistant-initiated changes and allow undo where practical.
+- Never claim an action succeeded until the app confirms that the underlying operation completed.
+
+### Reusable NEXORA AI Core
+- Separate the assistant engine from NEXORA's UI and feature modules as a clean, reusable component with a stable interface.
+- Keep conversation orchestration, model-runtime adapters, local context retrieval, tool/action validation, and privacy policy in separate layers.
+- Define app-neutral interfaces so future Android apps can provide their own data connectors and approved actions without copying NEXORA-specific business logic.
+- Keep NEXORA data access in a NEXORA-specific adapter; the reusable core must not assume every app has tasks, goals, finance, or journal data.
+- Design for future reuse in other apps, but do not claim cross-app installation or a universal phone assistant until the required Android permissions, integrations, and implementation actually exist.
+
+### Online capability — not required for the core
+- Do not depend on an online AI provider for the core assistant experience.
+- Any future optional online model must be a separate, explicitly enabled capability. Before each category of personal data is sent, explain what will leave the device and obtain clear consent.
+- Never embed provider API keys in the APK. Any remote provider integration must use a secure backend and be visibly identified as online.
+- If online features are unavailable or disabled, the offline assistant must continue to work within its actual capabilities.
+
+### Implementation honesty and testing
+- The first milestone is a working offline assistant foundation, not a decorative chat UI.
+- Test airplane-mode operation, Persian and English conversations, context accuracy, low-memory devices, model-unavailable fallback, privacy boundaries, and confirmation-required actions.
+- Measure startup time, memory use, battery impact, response latency, and app size on representative Android devices.
+- Track model/runtime licenses and comply with their redistribution and attribution requirements.
+- Never describe the assistant as a trained proprietary foundation model unless NEXORA's own model has actually been trained. Initially, NEXORA owns the product architecture, orchestration, prompts/policies, tools, and integrations while using a properly licensed on-device model where appropriate.
 
 
 
