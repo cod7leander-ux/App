@@ -232,3 +232,16 @@ This document defines the target design; it does not claim every screen is imple
 - Customization must not fabricate data; cards with no underlying data should show a clear empty state or be hideable.
 - Include a simple reset-to-default option.
 
+
+
+## Goals feature scope
+**Selected: Professional goals management.**
+
+- Each goal supports a title, description, category, start date, target date, priority, and status.
+- Support measurable progress and milestones with individual completion states.
+- Allow linking relevant tasks and showing their relationship to the goal.
+- Provide clear progress summaries and a history of meaningful changes.
+- Support pause, resume, completion, and archive states without losing history.
+- Keep goal data local and persistent; show empty states rather than invented progress.
+- Detailed AI coaching and predictive analysis are not part of this selected baseline scope.
+
