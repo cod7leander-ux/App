@@ -220,3 +220,15 @@ This document defines the target design; it does not claim every screen is imple
 - Ensure Persian text and right-to-left layouts render correctly in PDF and spreadsheet exports.
 - Never claim an export succeeded unless the file was actually created.
 
+
+
+## Dashboard customization
+**Selected: Full dashboard customization.**
+
+- Let users reorder dashboard cards, hide or show cards, and choose a preferred layout.
+- Provide sensible defaults so the dashboard is useful on first launch.
+- Persist layout preferences locally and restore them after app restarts.
+- Keep customization accessible and usable on different screen sizes and in both RTL and LTR.
+- Customization must not fabricate data; cards with no underlying data should show a clear empty state or be hideable.
+- Include a simple reset-to-default option.
+
