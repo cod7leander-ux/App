@@ -108,3 +108,16 @@ This document defines the target design; it does not claim every screen is imple
 - Schedule reminders locally where possible so core reminders do not depend on cloud services.
 - Never imply a notification was scheduled if the required permission or scheduling operation failed.
 
+
+
+## AI assistant connectivity
+**Selected: Hybrid — useful offline basics plus optional advanced online AI.**
+
+- Keep core productivity features usable offline.
+- Provide lightweight on-device or rule-based assistance where practical, such as organizing existing tasks, simple summaries, and local suggestions.
+- Offer advanced conversational AI and more complex planning through an online AI provider when configured.
+- Online AI must be optional, clearly marked, and require an explicit user action before sending a request.
+- Explain what information will be sent; do not silently upload tasks, notes, goals, journal entries, or financial data.
+- Never embed provider API keys in the Android app. Use a secure backend for provider credentials.
+- If no provider is configured or the device is offline, show an honest offline/unavailable state rather than pretending a real AI response was generated.
+
