@@ -304,3 +304,35 @@ This document defines the target design; it does not claim every screen is imple
 - Do not claim bank-account integration or automatic transaction imports unless a real, secure integration is implemented.
 - Do not fabricate exchange rates, balances, transactions, or financial insights.
 
+
+
+## Remaining feature scope — advanced by default
+**User decision: Stop asking basic-versus-advanced feature questions. Use the advanced scope for all remaining NEXORA modules.**
+
+### Notes and Journal
+- Rich notes and journal entries with titles, formatted content, categories, tags, attachments, checklists, search, and links to tasks, goals, and projects.
+- Optional AI summarization, organization, and semantic search when online AI is configured.
+- AI must not alter or share private entries without explicit user action and consent.
+
+### Projects
+- Project workspaces with descriptions, status, priorities, start and due dates, milestones, linked tasks, progress, and activity history.
+- Provide useful project dashboards and filters based on real local data.
+- Optional AI project planning and progress insights, with confirmation before changes.
+
+### Analytics and Reports
+- Detailed daily, weekly, and monthly analytics for tasks, goals, habits, projects, and finance.
+- Charts, comparisons, trends, and actionable insights based only on actual recorded data.
+- Clearly label estimates and explain calculation methods; never invent metrics or imply unsupported precision.
+- Support PDF, Excel, and CSV export with Persian RTL and English LTR support.
+
+### Settings and Personalization
+- Comprehensive settings for language, calendar, currency, themes, notifications, dashboard layout, data export/import, and privacy.
+- Provide clear controls, explanatory text, and reliable persistence for every setting.
+- Do not display controls for features that are not implemented.
+
+### Product-wide quality standard
+- Apply the advanced feature scope consistently across all remaining modules.
+- Prefer complete, functional workflows over decorative screens or placeholder controls.
+- Preserve offline-first local data storage, privacy consent for optional online AI, accessibility, RTL/LTR support, and smooth performance.
+- Build in manageable, testable stages; do not claim a feature is complete until its real implementation and tests support that claim.
+
