@@ -275,3 +275,17 @@ This document defines the target design; it does not claim every screen is imple
 - Keep task data local and persistent; schedule reminders through supported Android APIs and report permission or scheduling failures honestly.
 - Show accurate task counts and progress based on real records only.
 
+
+
+## Planner and calendar feature scope
+**Selected: Advanced planner with optional AI scheduling assistance.**
+
+- Provide day, week, and month calendar views with task and event overlays.
+- Support time-blocking, events, recurring events, categories, and clear visual distinctions.
+- Use the Persian/Jalali calendar by default with Gregorian support and accurate date conversion.
+- Detect overlapping scheduled items and clearly explain conflicts.
+- Offer optional AI-assisted daily and weekly planning and schedule suggestions when online AI is configured.
+- AI may propose moving or rearranging tasks, but must never change the user's schedule without explicit confirmation.
+- Keep calendar data local and persistent; show accurate empty states and never invent events or availability.
+- Respect local time zones and daylight-saving transitions when scheduling reminders and events.
+
