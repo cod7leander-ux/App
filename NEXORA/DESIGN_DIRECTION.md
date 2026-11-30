@@ -159,3 +159,16 @@ This document defines the target design; it does not claim every screen is imple
 - Profile performance on real devices; reduce or disable costly effects adaptively rather than compromising core responsiveness.
 - Never trade data accuracy, accessibility, or battery efficiency for visual effects.
 
+
+
+## Backup and restore
+**Selected: Automatic local backups plus manual export/import.**
+
+- Create automatic backups in app-controlled local storage on a sensible schedule and before risky data migrations where feasible.
+- Let users manually export a backup file and import it to restore or transfer their data to another device.
+- Include all user-created data and relevant settings in a versioned backup format.
+- Validate backup integrity and schema version before restoring.
+- Never silently overwrite existing data; explain restore behavior and ask for confirmation before destructive replacement.
+- Keep backups local by default; do not upload them to cloud storage.
+- Provide clear success and failure states, and handle insufficient storage gracefully.
+
