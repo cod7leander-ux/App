@@ -3,33 +3,44 @@
 ## Product identity
 **NEXORA — Take Control of Your Life.**
 
-A premium, futuristic personal operating system, not a generic task manager template.
+A premium, data-driven personal operating system. The experience should feel like a sophisticated command center for everyday life: clear, analytical, calm, and actionable.
+
+## Selected design direction
+**Professional data dashboard** is the primary direction, with the previously approved dark violet visual identity retained as a distinctive accent system.
+
+- Prioritize information hierarchy, readable metrics, useful comparisons, and clear data visualization.
+- Use compact analytical panels, structured grids, progress indicators, timelines, and charts where real data exists.
+- Make the dashboard feel like a personal operations center, not a generic task-list template.
+- Keep screens dense enough to be informative but never crowded; use progressive disclosure for secondary detail.
+- Every metric must come from actual user data. Never display fabricated goals, habit streaks, finance totals, or analytics as if they were real.
 
 ## Visual language
 - Deep near-black / midnight background.
-- Violet and purple neon accents used with restraint.
-- Layered glass-like surfaces with subtle borders, reflections, and depth.
-- Soft ambient violet light behind important content.
-- Strong hierarchy, generous spacing, confident typography.
-- Premium progress rings, compact charts, timelines, and meaningful metrics.
-- Distinctive luminous identity for NEXORA AI.
+- Violet and purple accents used selectively for focus, active states, and key data.
+- Layered glass-like surfaces with subtle borders, controlled reflections, and depth.
+- High-contrast typography, consistent numeric alignment, and clear labels/units.
+- Distinct chart treatments for completion, trends, distribution, and timelines; always include accessible labels and useful empty states.
+- NEXORA AI should be visually distinct but integrated into the analytical workflow.
 
 ## Dashboard composition
-- Striking greeting and date.
-- Dominant daily overview / focus panel.
-- Clear progress visualization and today's priorities.
-- Supporting areas for goals, habits, reminders, and weekly insights.
-- Intentional quick actions and floating translucent bottom navigation.
+- Greeting, date, and concise daily status.
+- A primary overview with real task totals, completion rate, and remaining work.
+- Today's priorities with fast completion and task creation.
+- Supporting data panels for goals, habits, reminders, and weekly insights only when backed by stored records.
+- Quick actions for common workflows.
+- Bottom navigation: Home, Planner, Goals, AI, Profile.
 
 ## Product-wide quality rules
-- Avoid repetitive identical cards and default template layouts.
-- Keep visual rhythm and consistent iconography; do not use emoji as primary UI icons.
+- Avoid repetitive identical cards and decorative charts with invented data.
+- No fake controls, fake integrations, or unlabelled demo values.
+- Use charts only when the underlying data is available; show helpful empty states otherwise.
 - Motion should communicate state and respect reduced-motion preferences.
 - Maintain accessible contrast and touch targets.
 - Support Persian RTL and English LTR throughout every screen.
-- No fake controls or integrations.
+- Keep data entry fast, validation clear, and destructive actions confirmable.
+- Preserve user data across app restarts and database migrations.
 
 ## Coherent screens
-Home, Planner, Goals, NEXORA AI, Profile/Settings, Tasks, Habits, Projects, Notes, and Finance.
+Home, Planner, Goals, NEXORA AI, Profile/Settings, Tasks, Habits, Projects, Notes, Finance, and Analytics.
 
 This document defines the target design; it does not claim every screen is implemented.
