@@ -22,6 +22,15 @@ A premium, data-driven personal operating system. The experience should feel lik
 - Distinct chart treatments for completion, trends, distribution, and timelines; always include accessible labels and useful empty states.
 - NEXORA AI should be visually distinct but integrated into the analytical workflow.
 
+## Dashboard information density
+**Selected: Balanced.**
+
+- The home screen shows the most important daily status at a glance, without becoming an analytics wall.
+- Keep the top-level view focused on today's progress, a small set of priority tasks, and concise goal/habit summaries.
+- Put detailed charts, historical comparisons, full reports, and deeper breakdowns in dedicated screens.
+- Use clear entry points from summary panels to their full detail views.
+- Preserve whitespace and readable hierarchy while still making the dashboard feel like a capable data-driven command center.
+
 ## Dashboard composition
 - Greeting, date, and concise daily status.
 - A primary overview with real task totals, completion rate, and remaining work.
