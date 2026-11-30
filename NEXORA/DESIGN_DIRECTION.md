@@ -289,3 +289,18 @@ This document defines the target design; it does not claim every screen is imple
 - Keep calendar data local and persistent; show accurate empty states and never invent events or availability.
 - Respect local time zones and daylight-saving transitions when scheduling reminders and events.
 
+
+
+## Personal finance feature scope
+**Selected: Advanced personal finance tracking with optional AI-assisted insights.**
+
+- Track income, expenses, budgets, savings goals, debts, and amounts owed.
+- Support categories, recurring entries, transaction history, and multiple currencies with a user-selected primary display currency.
+- Provide clear charts and reports calculated from recorded transactions only.
+- Offer optional AI-assisted spending summaries, budget insights, and scenario-based forecasts when online AI is configured.
+- Clearly label forecasts as estimates, explain their assumptions, and never present them as guaranteed outcomes or professional financial advice.
+- AI may suggest budget changes but must not edit transactions or budgets without explicit user confirmation.
+- Keep financial records local by default; require explicit consent before sharing selected financial information with online AI.
+- Do not claim bank-account integration or automatic transaction imports unless a real, secure integration is implemented.
+- Do not fabricate exchange rates, balances, transactions, or financial insights.
+
