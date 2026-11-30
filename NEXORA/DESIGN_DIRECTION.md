@@ -172,3 +172,14 @@ This document defines the target design; it does not claim every screen is imple
 - Keep backups local by default; do not upload them to cloud storage.
 - Provide clear success and failure states, and handle insufficient storage gracefully.
 
+
+
+## App launch experience
+**Selected: Branded NEXORA splash screen with a polished animation before the dashboard.**
+
+- Show a dedicated launch screen with the NEXORA logo and brand identity, then transition into the dashboard.
+- Keep the animation short, smooth, and purposeful; never delay access to the app just for decoration.
+- Respect Android splash-screen behavior and avoid duplicate or unnecessarily long launch screens.
+- Do not show fake loading progress; only display loading when real initialization work is happening.
+- Ensure startup remains fast on supported devices and that returning users reach their content promptly.
+
