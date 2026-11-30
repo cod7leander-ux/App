@@ -21,9 +21,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -34,6 +39,8 @@ private val Violet = Color(0xFF9B70FF)
 private val Lilac = Color(0xFFC6AEFF)
 private val Muted = Color(0xFF9690A8)
 private val White = Color(0xFFF7F4FF)
+private const val PREFS_NAME = "nexora_local_data"
+private const val TASKS_KEY = "tasks_v1"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,16 +53,51 @@ class MainActivity : ComponentActivity() {
 
 private data class DemoTask(val title: String, val time: String, val done: Boolean = false)
 
+private fun loadTasks(raw: String?): List<DemoTask>? {
+    if (raw.isNullOrBlank()) return null
+    return try {
+        val array = JSONArray(raw)
+        buildList {
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                add(DemoTask(item.optString("title"), item.optString("time"), item.optBoolean("done")))
+            }
+        }
+    } catch (_: Exception) { null }
+}
+
+private fun saveTasks(tasks: List<DemoTask>): String {
+    val array = JSONArray()
+    tasks.forEach { task ->
+        array.put(JSONObject().put("title", task.title).put("time", task.time).put("done", task.done))
+    }
+    return array.toString()
+}
+
 @Composable
 private fun NexoraApp() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE) }
     var selected by remember { mutableStateOf("Home") }
-    var tasks by remember {
-        mutableStateOf(listOf(
+    var tasks by remember { mutableStateOf(emptyList<DemoTask>()) }
+    var dataLoaded by remember { mutableStateOf(false) }
+    var showAddTask by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val stored = withContext(Dispatchers.IO) { prefs.getString(TASKS_KEY, null) }
+        tasks = loadTasks(stored) ?: listOf(
             DemoTask("Review today's priorities", "09:30"),
             DemoTask("Work on a personal project", "13:00"),
             DemoTask("Read for 20 minutes", "20:00")
-        ))
+        )
+        dataLoaded = true
     }
+    LaunchedEffect(tasks, dataLoaded) {
+        if (dataLoaded) withContext(Dispatchers.IO) {
+            prefs.edit().putString(TASKS_KEY, saveTasks(tasks)).apply()
+        }
+    }
+
     val completed = tasks.count { it.done }
     val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
     MaterialTheme(colorScheme = darkColorScheme(background = Night, surface = Panel, primary = Violet, onBackground = White, onSurface = White)) {
@@ -70,10 +112,24 @@ private fun NexoraApp() {
                     Spacer(Modifier.height(12.dp))
                     FocusPanel(progress, completed, tasks.size)
                     Spacer(Modifier.height(26.dp))
-                    SectionTitle("Today's priorities", "See all")
-                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text("Today's priorities", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { showAddTask = true }) {
+                            Icon(Icons.Rounded.Add, null, tint = Lilac, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Add task", color = Lilac, fontSize = 12.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    if (tasks.isEmpty()) {
+                        Text("Nothing planned yet. Add your first task.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 18.dp))
+                    }
                     tasks.forEachIndexed { index, task ->
-                        TaskRow(task) { tasks = tasks.toMutableList().also { it[index] = task.copy(done = !task.done) } }
+                        TaskRow(
+                            task = task,
+                            onToggle = { tasks = tasks.toMutableList().also { it[index] = task.copy(done = !task.done) } },
+                            onDelete = { tasks = tasks.filterIndexed { i, _ -> i != index } }
+                        )
                         Spacer(Modifier.height(9.dp))
                     }
                     Spacer(Modifier.height(22.dp))
@@ -88,7 +144,39 @@ private fun NexoraApp() {
             }
             BottomBar(selected, { selected = it }, Modifier.align(Alignment.BottomCenter))
         }
+        if (showAddTask) {
+            AddTaskDialog(
+                onDismiss = { showAddTask = false },
+                onAdd = { title, time ->
+                    tasks = tasks + DemoTask(title.trim(), time.trim().ifBlank { "Anytime" })
+                    showAddTask = false
+                }
+            )
+        }
     }
+}
+
+@Composable
+private fun AddTaskDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit) {
+    var title by remember { mutableStateOf("") }
+    var time by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        title = { Text("Create a task", color = White, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Task title") }, singleLine = true)
+                OutlinedTextField(value = time, onValueChange = { time = it }, label = { Text("Time (optional)") }, singleLine = true, placeholder = { Text("e.g. 18:30") })
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (title.isNotBlank()) onAdd(title, time) }, enabled = title.isNotBlank()) {
+                Text("Add task", color = Lilac)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Muted) } }
+    )
 }
 
 @Composable
@@ -150,11 +238,11 @@ private fun SectionTitle(title: String, action: String) {
 }
 
 @Composable
-private fun TaskRow(task: DemoTask, onToggle: () -> Unit) {
+private fun TaskRow(task: DemoTask, onToggle: () -> Unit, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xCC191626))
             .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(17.dp))
-            .clickable(onClick = onToggle).padding(horizontal = 14.dp, vertical = 13.dp),
+            .clickable(onClick = onToggle).padding(start = 14.dp, end = 7.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(if (task.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle task", tint = if (task.done) Lilac else Muted, modifier = Modifier.size(22.dp))
@@ -163,7 +251,9 @@ private fun TaskRow(task: DemoTask, onToggle: () -> Unit) {
             Text(task.title, color = if (task.done) Muted else White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(task.time, color = Muted, fontSize = 10.sp)
         }
-        Icon(Icons.Rounded.DragIndicator, null, tint = Muted.copy(alpha = .55f), modifier = Modifier.size(18.dp))
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Rounded.DeleteOutline, "Delete task", tint = Muted, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
