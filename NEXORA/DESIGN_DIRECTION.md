@@ -121,3 +121,15 @@ This document defines the target design; it does not claim every screen is imple
 - Never embed provider API keys in the Android app. Use a secure backend for provider credentials.
 - If no provider is configured or the device is offline, show an honest offline/unavailable state rather than pretending a real AI response was generated.
 
+
+
+## Personal finance currencies
+**Selected: Multi-currency support with a user-selected primary currency.**
+
+- Support recording transactions in multiple currencies.
+- Let the user choose a primary display currency in Settings.
+- Preserve each transaction's original currency and amount.
+- Do not silently convert historical transactions or fabricate exchange rates.
+- Currency conversion and converted totals must use a clearly identified, current exchange-rate source when available; otherwise show original-currency totals or an unavailable rate state.
+- Format currency values according to the selected locale and currency.
+
