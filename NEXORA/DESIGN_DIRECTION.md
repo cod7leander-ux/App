@@ -85,3 +85,14 @@ This document defines the target design; it does not claim every screen is imple
 - Keep Android device-level security under the user's control.
 - Do not show a fake lock screen or placeholder biometric prompt.
 
+
+
+## Theme modes
+**Selected: Dark, light, and automatic system theme.**
+
+- Offer Dark and Light modes in Settings.
+- Offer System mode that follows the Android device appearance setting.
+- Persist the user's selected theme locally.
+- Preserve the NEXORA visual identity, including restrained violet accents and accessible contrast, in both themes.
+- Avoid a fake toggle: all screens and components must respond consistently to the selected theme.
+
