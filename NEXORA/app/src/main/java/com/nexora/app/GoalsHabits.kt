@@ -42,10 +42,7 @@ data class GoalEntity(
     val createdAt: String
 )
 
-@Entity(
-    tableName = "habits",
-    indices = [Index(value = ["id"], unique = true)]
-)
+@Entity(tableName = "habits")
 data class HabitEntity(
     @PrimaryKey val id: String,
     val title: String,
