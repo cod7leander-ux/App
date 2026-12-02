@@ -11,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONArray
 import java.util.UUID
@@ -44,11 +46,20 @@ interface TaskDao {
     suspend fun count(): Int
 }
 
-@Database(entities = [TaskEntity::class], version = 1, exportSchema = true)
+@Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class], version = 2, exportSchema = false)
 abstract class NexoraDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS goals (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, targetValue INTEGER NOT NULL, currentValue INTEGER NOT NULL, dueDate TEXT NOT NULL, priority TEXT NOT NULL, status TEXT NOT NULL, createdAt TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS habits (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, targetPerWeek INTEGER NOT NULL, createdAt TEXT NOT NULL, archived INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS habit_check_ins (id TEXT NOT NULL PRIMARY KEY, habitId TEXT NOT NULL, date TEXT NOT NULL, completed INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_habit_check_ins_habitId_date ON habit_check_ins(habitId, date)")
+            }
+        }
+
         @Volatile private var INSTANCE: NexoraDatabase? = null
 
         fun getInstance(context: Context): NexoraDatabase =
@@ -57,7 +68,7 @@ abstract class NexoraDatabase : RoomDatabase() {
                     context.applicationContext,
                     NexoraDatabase::class.java,
                     "nexora.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
             }
     }
 }
