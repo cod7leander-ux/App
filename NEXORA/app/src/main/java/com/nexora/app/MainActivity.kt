@@ -84,7 +84,7 @@ private fun NexoraApp() {
                 if (selected == "Home") {
                     Text("YOUR DAY, IN FOCUS", color = muted(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(12.dp))
-                    Focuspanel()(progress, completed, tasks.size)
+                    FocusPanel(progress, completed, tasks.size)
                     Spacer(Modifier.height(26.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Text("Today's priorities", color = white(), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -186,7 +186,7 @@ private fun Header() {
 }
 
 @Composable
-private fun Focuspanel()(progress: Float, completed: Int, total: Int) {
+private fun FocusPanel(progress: Float, completed: Int, total: Int) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF35235C), Color(0xFF1B1730), Color(0xFF171426))))
@@ -244,14 +244,14 @@ private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit
 @Composable
 private fun OrbitStats() {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Statpanel()("GOALS", "03", "in progress", Icons.Rounded.Flag, Modifier.weight(1f))
-        Statpanel()("HABITS", "05", "this week", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
-        Statpanel()("STREAK", "4", "day run", Icons.Rounded.LocalFireDepartment, Modifier.weight(1f))
+        StatPanel("GOALS", "03", "in progress", Icons.Rounded.Flag, Modifier.weight(1f))
+        StatPanel("HABITS", "05", "this week", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
+        StatPanel("STREAK", "4", "day run", Icons.Rounded.LocalFireDepartment, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun Statpanel()(label: String, value: String, caption: String, icon: ImageVector, modifier: Modifier) {
+private fun StatPanel(label: String, value: String, caption: String, icon: ImageVector, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(panel().copy(alpha = .92f))
         .border(1.dp, Color.white().copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(12.dp)) {
         Icon(icon, null, tint = lilac(), modifier = Modifier.size(17.dp))
