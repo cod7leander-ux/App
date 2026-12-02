@@ -49,6 +49,8 @@ interface TaskDao {
 @Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class], version = 2, exportSchema = false)
 abstract class NexoraDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
+    abstract fun goalDao(): GoalDao
+    abstract fun habitDao(): HabitDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
