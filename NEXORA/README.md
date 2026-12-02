@@ -9,8 +9,14 @@ NEXORA is an Android-first, offline-first personal life-management app for tasks
 - Dark violet visual foundation and a first dashboard composition.
 - Task creation, completion, deletion, and reactive local persistence using Room/SQLite.
 - Goal creation with category, measurable target, due date, priority, progress increments, completion state, archive, and delete.
+- Planner event creation and chronological event listing with date/time fields.
+- Project creation, active/paused/completed states, due dates, priorities, and deletion.
+- Local notes and journal-style text entries with categories and deletion.
+- Finance income/expense entries with original amount and currency preserved; recorded totals grouped by currency without invented exchange rates.
+- A first analytics screen that calculates task completion, active-goal progress, habits, projects, and finance totals from persisted records.
+- A settings screen with locally persisted language, calendar, currency, theme, and reminder preferences, plus shortcuts to workspace sections.
 - Habit creation with category and weekly target, daily check-ins, archive, and persistent local history.
-- Room database version 2 migration that preserves existing task records while creating goal, habit, and check-in tables.
+- Room database version 3 migrations that preserve existing task, goal, and habit records while adding planner, project, note, and finance tables.
 - A one-time, non-destructive import path for tasks saved by the earlier SharedPreferences prototype.
 - Dashboard progress calculated from the user's saved tasks; new installs start with an honest empty state.
 - First NEXORA AI chat screen connected to saved task data.
@@ -24,11 +30,14 @@ The offline assistant is an early functional foundation, not yet an on-device ge
 ## Not implemented yet
 - Room-backed task persistence is now present; schema versioning/migrations for future database changes still need to be added and tested.
 - Expanded advanced goal and habit features such as milestones, full history views, schedule-specific reminders, streak analytics, and AI insights.
-- Full feature screens and data flows for planner, projects, notes/journal, finance, and analytics.
-- Complete Persian/English localization and RTL/LTR validation across the app.
+- Advanced planner features such as week/month calendar views, recurring events, time blocking, conflict detection, and reminder scheduling.
+- Advanced projects with milestones, task linking, and activity history; rich notes with formatting, attachments, tags, and links.
+- Budgets, savings goals, debts, recurring transactions, exportable finance reports, and verified exchange-rate conversions.
+- Complete Persian/English localization and RTL/LTR validation across every screen; settings preferences are stored but do not yet localize all UI strings or fully switch every visual theme.
 - On-device language-model runtime, model selection/download, and performance adaptation for different devices.
 - Expanded AI context adapters, richer local retrieval, validated action proposals, and confirmation/undo flows.
 - Initial unit tests for offline assistant task summaries and empty states; database, migration, privacy-boundary, and UI test coverage remains to be expanded.
+- PDF/Excel/CSV export, local backup/restore, Android home-screen widgets, and global search.
 - Release signing and a verified release APK.
 
 ## Privacy and architecture principles
