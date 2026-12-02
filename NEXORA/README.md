@@ -8,6 +8,9 @@ NEXORA is an Android-first, offline-first personal life-management app for tasks
 - Native Android application using Kotlin and Jetpack Compose.
 - Dark violet visual foundation and a first dashboard composition.
 - Task creation, completion, deletion, and reactive local persistence using Room/SQLite.
+- Goal creation with category, measurable target, due date, priority, progress increments, completion state, archive, and delete.
+- Habit creation with category and weekly target, daily check-ins, archive, and persistent local history.
+- Room database version 2 migration that preserves existing task records while creating goal, habit, and check-in tables.
 - A one-time, non-destructive import path for tasks saved by the earlier SharedPreferences prototype.
 - Dashboard progress calculated from the user's saved tasks; new installs start with an honest empty state.
 - First NEXORA AI chat screen connected to saved task data.
@@ -20,7 +23,8 @@ The offline assistant is an early functional foundation, not yet an on-device ge
 
 ## Not implemented yet
 - Room-backed task persistence is now present; schema versioning/migrations for future database changes still need to be added and tested.
-- Full advanced feature screens and data flows for goals, habits, planner, projects, notes/journal, finance, and analytics.
+- Expanded advanced goal and habit features such as milestones, full history views, schedule-specific reminders, streak analytics, and AI insights.
+- Full feature screens and data flows for planner, projects, notes/journal, finance, and analytics.
 - Complete Persian/English localization and RTL/LTR validation across the app.
 - On-device language-model runtime, model selection/download, and performance adaptation for different devices.
 - Expanded AI context adapters, richer local retrieval, validated action proposals, and confirmation/undo flows.
