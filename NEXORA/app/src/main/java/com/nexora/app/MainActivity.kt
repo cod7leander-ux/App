@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.layout.LayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,12 +34,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Night get() = LocalNexoraPalette.current.background
-private val Panel get() = LocalNexoraPalette.current.surface
-private val Violet get() = LocalNexoraPalette.current.accent
-private val Lilac get() = LocalNexoraPalette.current.accentSoft
-private val Muted get() = LocalNexoraPalette.current.muted
-private val White get() = LocalNexoraPalette.current.text
+@Composable private fun night() = LocalNexoraPalette.current.background
+@Composable private fun panel() = LocalNexoraPalette.current.surface
+@Composable private fun violet() = LocalNexoraPalette.current.accent
+@Composable private fun lilac() = LocalNexoraPalette.current.accentSoft
+@Composable private fun muted() = LocalNexoraPalette.current.muted
+@Composable private fun white() = LocalNexoraPalette.current.text
 private const val PREFS_NAME = "nexora_local_data"
 
 class MainActivity : ComponentActivity() {
