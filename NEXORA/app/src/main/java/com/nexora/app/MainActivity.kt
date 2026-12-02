@@ -254,8 +254,6 @@ private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit
 }
 
 @Composable
-
-@Composable
 private fun HomeOverview(activeGoals: Int, activeHabits: Int, activeProjects: Int, upcomingEvents: Int) {
     Column(Modifier.fillMaxWidth()) {
         Text("WORKSPACE OVERVIEW", color = muted(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
