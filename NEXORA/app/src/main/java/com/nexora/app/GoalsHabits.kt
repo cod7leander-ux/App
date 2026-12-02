@@ -119,12 +119,12 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
     var showCreate by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth()) {
-        Text("YOUR GROWTH", color = GhMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("YOUR GROWTH", color = ghMuted(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(8.dp))
-        Text("Build your bigger picture.", color = GhWhite, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("Build your bigger picture.", color = ghWhite(), fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(GhPanel).padding(4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(ghPanel()).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             listOf("Goals", "Habits").forEach { label ->
@@ -132,19 +132,19 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
                 TextButton(
                     onClick = { section = label },
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (active) Color(0xFF392858) else Color.Transparent)
-                ) { Text(label, color = if (active) GhLilac else GhMuted, fontWeight = FontWeight.SemiBold) }
+                ) { Text(label, color = if (active) ghLilac() else ghMuted(), fontWeight = FontWeight.SemiBold) }
             }
         }
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(if (section == "Goals") "${goals.count { it.status == "Active" }} active goals" else "${habits.size} active habits", color = GhWhite, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(if (section == "Goals") "Track measurable progress and milestones" else "A daily record, built one check-in at a time", color = GhMuted, fontSize = 11.sp)
+                Text(if (section == "Goals") "${goals.count { it.status == "Active" }} active goals" else "${habits.size} active habits", color = ghWhite(), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(if (section == "Goals") "Track measurable progress and milestones" else "A daily record, built one check-in at a time", color = ghMuted(), fontSize = 11.sp)
             }
             FilledTonalButton(onClick = { showCreate = true }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF392858))) {
-                Icon(Icons.Rounded.Add, null, tint = GhLilac)
+                Icon(Icons.Rounded.Add, null, tint = ghLilac())
                 Spacer(Modifier.width(4.dp))
-                Text("Create", color = GhLilac)
+                Text("Create", color = ghLilac())
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -192,55 +192,55 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
 private fun EmptyGrowthState(title: String, subtitle: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(54.dp).clip(CircleShape).background(Color(0xFF2B2141)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.AutoAwesome, null, tint = GhLilac, modifier = Modifier.size(25.dp))
+            Icon(Icons.Rounded.AutoAwesome, null, tint = ghLilac(), modifier = Modifier.size(25.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Text(title, color = GhWhite, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = GhMuted, fontSize = 11.sp)
+        Text(title, color = ghWhite(), fontWeight = FontWeight.Bold)
+        Text(subtitle, color = ghMuted(), fontSize = 11.sp)
     }
 }
 
 @Composable
 private fun GoalCard(goal: GoalEntity, onAdvance: () -> Unit, onArchive: () -> Unit, onDelete: () -> Unit) {
     val ratio = (goal.currentValue.toFloat() / goal.targetValue.coerceAtLeast(1)).coerceIn(0f, 1f)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(GhPanel).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(15.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ghPanel()).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(15.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(goal.title, color = GhWhite, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                Text("${goal.category} • ${goal.priority} priority", color = GhMuted, fontSize = 10.sp)
+                Text(goal.title, color = ghWhite(), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text("${goal.category} • ${goal.priority} priority", color = ghMuted(), fontSize = 10.sp)
             }
-            Text(goal.status, color = if (goal.status == "Completed") Color(0xFF8ED6B0) else GhLilac, fontSize = 10.sp)
+            Text(goal.status, color = if (goal.status == "Completed") Color(0xFF8ED6B0) else ghLilac(), fontSize = 10.sp)
         }
         Spacer(Modifier.height(13.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${goal.currentValue} / ${goal.targetValue}", color = GhWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("${(ratio * 100).toInt()}%", color = GhLilac, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("${goal.currentValue} / ${goal.targetValue}", color = ghWhite(), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("${(ratio * 100).toInt()}%", color = ghLilac(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(7.dp))
-        LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = GhViolet, trackColor = Color.White.copy(alpha = .08f))
+        LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = ghViolet(), trackColor = Color.White.copy(alpha = .08f))
         Spacer(Modifier.height(8.dp))
-        Text(if (goal.dueDate.isBlank()) "No target date" else "Target date: ${goal.dueDate}", color = GhMuted, fontSize = 10.sp)
+        Text(if (goal.dueDate.isBlank()) "No target date" else "Target date: ${goal.dueDate}", color = ghMuted(), fontSize = 10.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onAdvance, enabled = goal.status == "Active" && goal.currentValue < goal.targetValue) { Text("+1 progress", color = GhLilac) }
+            TextButton(onClick = onAdvance, enabled = goal.status == "Active" && goal.currentValue < goal.targetValue) { Text("+1 progress", color = ghLilac()) }
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive goal", tint = GhMuted) }
-            IconButton(onClick = onDelete) { Icon(Icons.Rounded.DeleteOutline, "Delete goal", tint = GhMuted) }
+            IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive goal", tint = ghMuted()) }
+            IconButton(onClick = onDelete) { Icon(Icons.Rounded.DeleteOutline, "Delete goal", tint = ghMuted()) }
         }
     }
 }
 
 @Composable
 private fun HabitCard(habit: HabitEntity, checked: Boolean, onToggle: () -> Unit, onArchive: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(GhPanel).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ghPanel()).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onToggle) {
-            Icon(if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle today's habit", tint = if (checked) Color(0xFF8ED6B0) else GhLilac, modifier = Modifier.size(25.dp))
+            Icon(if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle today's habit", tint = if (checked) Color(0xFF8ED6B0) else ghLilac(), modifier = Modifier.size(25.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(habit.title, color = GhWhite, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text("${habit.category} • target ${habit.targetPerWeek} days/week", color = GhMuted, fontSize = 10.sp)
-            Text(if (checked) "Completed today" else "Not checked in today", color = if (checked) Color(0xFF8ED6B0) else GhMuted, fontSize = 10.sp)
+            Text(habit.title, color = ghWhite(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text("${habit.category} • target ${habit.targetPerWeek} days/week", color = ghMuted(), fontSize = 10.sp)
+            Text(if (checked) "Completed today" else "Not checked in today", color = if (checked) Color(0xFF8ED6B0) else ghMuted(), fontSize = 10.sp)
         }
-        IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive habit", tint = GhMuted) }
+        IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive habit", tint = ghMuted()) }
     }
 }
 
@@ -252,15 +252,15 @@ private fun CreateGoalDialog(onDismiss: () -> Unit, onCreate: (String, String, I
     var due by remember { mutableStateOf("") }
     var priority by remember { mutableStateOf("Medium") }
     AlertDialog(
-        onDismissRequest = onDismiss, containerColor = GhPanel,
-        title = { Text("Create a goal", color = GhWhite) },
+        onDismissRequest = onDismiss, containerColor = ghPanel(),
+        title = { Text("Create a goal", color = ghWhite()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it }, label = { Text("Goal title") }, singleLine = true)
                 OutlinedTextField(category, { category = it }, label = { Text("Category") }, singleLine = true)
                 OutlinedTextField(target, { target = it.filter(Char::isDigit).take(6) }, label = { Text("Target value") }, singleLine = true)
                 OutlinedTextField(due, { due = it.take(10) }, label = { Text("Target date (YYYY-MM-DD)") }, singleLine = true)
-                Text("Priority", color = GhMuted, fontSize = 11.sp)
+                Text("Priority", color = ghMuted(), fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("Low", "Medium", "High").forEach { value ->
                         FilterChip(selected = priority == value, onClick = { priority = value }, label = { Text(value) })
@@ -268,8 +268,8 @@ private fun CreateGoalDialog(onDismiss: () -> Unit, onCreate: (String, String, I
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { val n = target.toIntOrNull() ?: 0; if (title.isNotBlank() && n > 0) onCreate(title.trim(), category.trim().ifBlank { "Personal" }, n, due, priority) }, enabled = title.isNotBlank() && (target.toIntOrNull() ?: 0) > 0) { Text("Create", color = GhLilac) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = GhMuted) } }
+        confirmButton = { TextButton(onClick = { val n = target.toIntOrNull() ?: 0; if (title.isNotBlank() && n > 0) onCreate(title.trim(), category.trim().ifBlank { "Personal" }, n, due, priority) }, enabled = title.isNotBlank() && (target.toIntOrNull() ?: 0) > 0) { Text("Create", color = ghLilac()) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = ghMuted()) } }
     )
 }
 
@@ -279,8 +279,8 @@ private fun CreateHabitDialog(onDismiss: () -> Unit, onCreate: (String, String, 
     var category by remember { mutableStateOf("Wellbeing") }
     var target by remember { mutableStateOf("5") }
     AlertDialog(
-        onDismissRequest = onDismiss, containerColor = GhPanel,
-        title = { Text("Create a habit", color = GhWhite) },
+        onDismissRequest = onDismiss, containerColor = ghPanel(),
+        title = { Text("Create a habit", color = ghWhite()) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it }, label = { Text("Habit name") }, singleLine = true)
@@ -288,7 +288,7 @@ private fun CreateHabitDialog(onDismiss: () -> Unit, onCreate: (String, String, 
                 OutlinedTextField(target, { target = it.filter(Char::isDigit).take(1) }, label = { Text("Weekly target (1–7 days)") }, singleLine = true)
             }
         },
-        confirmButton = { TextButton(onClick = { val n = target.toIntOrNull() ?: 0; if (title.isNotBlank() && n in 1..7) onCreate(title.trim(), category.trim().ifBlank { "Wellbeing" }, n) }, enabled = title.isNotBlank() && (target.toIntOrNull() ?: 0) in 1..7) { Text("Create", color = GhLilac) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = GhMuted) } }
+        confirmButton = { TextButton(onClick = { val n = target.toIntOrNull() ?: 0; if (title.isNotBlank() && n in 1..7) onCreate(title.trim(), category.trim().ifBlank { "Wellbeing" }, n) }, enabled = title.isNotBlank() && (target.toIntOrNull() ?: 0) in 1..7) { Text("Create", color = ghLilac()) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = ghMuted()) } }
     )
 }
