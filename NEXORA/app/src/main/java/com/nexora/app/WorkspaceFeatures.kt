@@ -23,10 +23,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-private val WsPanel get() = LocalNexoraPalette.current.surface
-private val WsAccent get() = LocalNexoraPalette.current.accentSoft
-private val WsMuted get() = LocalNexoraPalette.current.muted
-private val WsText get() = LocalNexoraPalette.current.text
+@Composable private fun wsPanel() = LocalNexoraPalette.current.surface
+@Composable private fun wsAccent() = LocalNexoraPalette.current.accentSoft
+@Composable private fun wsMuted() = LocalNexoraPalette.current.muted
+@Composable private fun wsText() = LocalNexoraPalette.current.text
 
 @Entity(tableName = "planner_events")
 data class PlannerEventEntity(
