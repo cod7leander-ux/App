@@ -349,3 +349,54 @@ private fun SettingsChoice(title: String, value: String, options: List<String>, 
         }
     }
 }
+
+
+@Composable
+fun NexoraAnalyticsScreen(database: NexoraDatabase, tasks: List<TaskEntity>) {
+    val dao = remember(database) { database.workspaceDao() }
+    val goalDao = remember(database) { database.goalDao() }
+    val projects by dao.observeProjects().collectAsState(initial = emptyList())
+    val finance by dao.observeFinance().collectAsState(initial = emptyList())
+    val goals by goalDao.observeAll().collectAsState(initial = emptyList())
+    val habits by remember(database) { database.habitDao().observeActive() }.collectAsState(initial = emptyList())
+    val completedTasks = tasks.count { it.done }
+    val activeGoals = goals.filter { it.status == "Active" }
+    val averageGoalProgress = if (activeGoals.isEmpty()) 0 else activeGoals.map { (it.currentValue.toFloat() / it.targetValue.coerceAtLeast(1)).coerceIn(0f, 1f) }.average().times(100).toInt()
+    Column(Modifier.fillMaxWidth()) {
+        Text("INSIGHTS & REPORTS", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(9.dp))
+        Text("Your progress, clearly.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("Calculated from records saved on this device.", color = WsMuted, fontSize = 11.sp)
+        Spacer(Modifier.height(18.dp))
+        AnalyticsMetric("Tasks completed", completedTasks.toString() + " / " + tasks.size, if (tasks.isEmpty()) 0f else completedTasks.toFloat() / tasks.size)
+        AnalyticsMetric("Active goal progress", if (activeGoals.isEmpty()) "No active goals" else averageGoalProgress.toString() + "% average", averageGoalProgress / 100f)
+        AnalyticsMetric("Active habits", habits.size.toString(), null)
+        AnalyticsMetric("Projects", projects.count { it.status == "Active" }.toString() + " active · " + projects.size + " total", null)
+        Spacer(Modifier.height(14.dp))
+        Text("Finance by original currency", color = WsText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(7.dp))
+        val currencies = finance.map { it.currency }.distinct().sorted()
+        if (currencies.isEmpty()) Text("No transactions recorded yet.", color = WsMuted, fontSize = 11.sp)
+        currencies.forEach { currency ->
+            val rows = finance.filter { it.currency == currency }
+            val income = rows.filter { it.type == "Income" }.sumOf { it.amountMinor }
+            val expenses = rows.filter { it.type == "Expense" }.sumOf { it.amountMinor }
+            WorkspaceRecord(currency, "Income " + income / 100.0 + " · Expenses " + expenses / 100.0 + " · Net " + (income - expenses) / 100.0, "View") { }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("No forecasts or exchange-rate conversions are shown until a verified source and calculation are available.", color = WsMuted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun AnalyticsMetric(label: String, value: String, progress: Float?) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(15.dp)).background(WsPanel).padding(14.dp)) {
+        Text(label, color = WsMuted, fontSize = 11.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(value, color = WsText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (progress != null) {
+            Spacer(Modifier.height(8.dp))
+            LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = WsAccent, trackColor = Color.White.copy(alpha = .08f))
+        }
+    }
+}
