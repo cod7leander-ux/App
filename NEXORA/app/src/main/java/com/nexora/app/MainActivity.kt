@@ -105,7 +105,9 @@ private fun NexoraApp() {
                 } else if (selected == "Planner" || selected == "Projects" || selected == "Notes" || selected == "Finance") {
                     NexoraWorkspaceScreen(NexoraDatabase.getInstance(context), selected)
                 } else if (selected == "Profile") {
-                    NexoraSettingsScreen()
+                    NexoraSettingsScreen(onNavigate = { selected = it })
+                } else if (selected == "Analytics") {
+                    NexoraAnalyticsScreen(NexoraDatabase.getInstance(context), tasks)
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
