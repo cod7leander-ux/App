@@ -8,7 +8,8 @@ NEXORA is an Android-first, offline-first personal life-management app for tasks
 - Native Android application using Kotlin and Jetpack Compose.
 - Dark violet visual foundation and a first dashboard composition.
 - Task creation, completion, deletion, and reactive local persistence using Room/SQLite.
-- Goal creation with category, measurable target, due date, priority, progress increments, completion state, archive, and delete.
+- Goal creation with category, measurable target, due date, priority, progress increments, completion state, archive, delete, and persisted milestones.
+- Habit history with recorded check-ins, current streaks, and current-week completion counts.
 - Planner event creation and chronological event listing with date/time fields.
 - Project creation, active/paused/completed states, due dates, priorities, and deletion.
 - Local notes and journal-style text entries with categories and deletion.
@@ -16,9 +17,10 @@ NEXORA is an Android-first, offline-first personal life-management app for tasks
 - A first analytics screen that calculates task completion, active-goal progress, habits, projects, and finance totals from persisted records.
 - Offline global search across saved tasks, goals, habits, projects, notes, and finance entries.
 - Shared dark/light color palettes with a live System/Dark/Light theme selection and saved RTL layout direction when Persian is selected.
+- Branded NEXORA launcher mark and native launch-window splash background.
 - A settings screen with locally persisted language, calendar, currency, theme, and reminder preferences, plus shortcuts to workspace sections.
 - Habit creation with category and weekly target, daily check-ins, archive, and persistent local history.
-- Room database version 3 migrations that preserve existing task, goal, and habit records while adding planner, project, note, and finance tables.
+- Room database version 4 migrations that preserve existing task, goal, and habit records while adding planner, project, note, and finance tables.
 - A one-time, non-destructive import path for tasks saved by the earlier SharedPreferences prototype.
 - Dashboard progress calculated from the user's saved tasks; new installs start with an honest empty state.
 - First NEXORA AI chat screen connected to saved task data.
