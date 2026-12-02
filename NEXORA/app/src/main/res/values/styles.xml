@@ -1,11 +1,6 @@
 <resources>
-    <style name="Theme.Nexora" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#090811</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_nexora_mark</item>
-        <item name="windowSplashScreenAnimationDuration">350</item>
-        <item name="postSplashScreenTheme">@style/Theme.Nexora.App</item>
-    </style>
-    <style name="Theme.Nexora.App" parent="android:style/Theme.Material.NoActionBar">
+    <style name="Theme.Nexora" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/nexora_splash_background</item>
         <item name="android:statusBarColor">#090811</item>
         <item name="android:navigationBarColor">#090811</item>
         <item name="android:windowLightStatusBar">false</item>
