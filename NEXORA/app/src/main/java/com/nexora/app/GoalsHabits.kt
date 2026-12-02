@@ -63,6 +63,16 @@ data class HabitCheckInEntity(
     val completed: Boolean
 )
 
+@Entity(tableName = "goal_milestones", indices = [Index(value = ["goalId"])])
+data class GoalMilestoneEntity(
+    @PrimaryKey val id: String,
+    val goalId: String,
+    val title: String,
+    val dueDate: String,
+    val completed: Boolean,
+    val createdAt: String
+)
+
 @Dao
 interface GoalDao {
     @Query("SELECT * FROM goals ORDER BY CASE priority WHEN 'High' THEN 0 WHEN 'Medium' THEN 1 ELSE 2 END, createdAt DESC")
@@ -70,6 +80,18 @@ interface GoalDao {
 
     @Insert
     suspend fun insert(goal: GoalEntity)
+
+    @Query("SELECT * FROM goal_milestones WHERE goalId = :goalId ORDER BY createdAt ASC")
+    fun observeMilestones(goalId: String): kotlinx.coroutines.flow.Flow<List<GoalMilestoneEntity>>
+
+    @Insert
+    suspend fun addMilestone(milestone: GoalMilestoneEntity)
+
+    @Query("UPDATE goal_milestones SET completed = :completed WHERE id = :id")
+    suspend fun setMilestoneCompleted(id: String, completed: Boolean)
+
+    @Query("DELETE FROM goal_milestones WHERE id = :id")
+    suspend fun deleteMilestone(id: String)
 
     @Query("UPDATE goals SET currentValue = MIN(targetValue, currentValue + 1), status = CASE WHEN currentValue + 1 >= targetValue THEN 'Completed' ELSE status END WHERE id = :id")
     suspend fun advance(id: String)
@@ -88,6 +110,9 @@ interface HabitDao {
 
     @Query("SELECT * FROM habit_check_ins WHERE date = :date AND completed = 1")
     fun observeCompletedForDate(date: String): kotlinx.coroutines.flow.Flow<List<HabitCheckInEntity>>
+
+    @Query("SELECT * FROM habit_check_ins WHERE habitId = :habitId AND completed = 1 ORDER BY date DESC")
+    fun observeForHabit(habitId: String): kotlinx.coroutines.flow.Flow<List<HabitCheckInEntity>>
 
     @Query("SELECT COUNT(*) FROM habit_check_ins WHERE habitId = :habitId AND completed = 1")
     suspend fun countCompletions(habitId: String): Int
@@ -152,10 +177,13 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
             if (goals.isEmpty()) EmptyGrowthState("No goals yet", "Create a measurable goal to start tracking your progress.")
             else LazyColumn(contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.heightIn(max = 560.dp)) {
                 items(goals, key = { it.id }) { goal ->
-                    GoalCard(goal,
+                    val milestones by goalDao.observeMilestones(goal.id).collectAsState(initial = emptyList())
+                    GoalCard(goal, milestones,
                         onAdvance = { scope.launch { goalDao.advance(goal.id) } },
                         onArchive = { scope.launch { goalDao.setStatus(goal.id, "Archived") } },
-                        onDelete = { scope.launch { goalDao.delete(goal.id) } })
+                        onDelete = { scope.launch { goalDao.delete(goal.id) } },
+                        onMilestoneToggle = { id, checked -> scope.launch { goalDao.setMilestoneCompleted(id, checked) } },
+                        onAddMilestone = { title, due -> scope.launch { goalDao.addMilestone(GoalMilestoneEntity(UUID.randomUUID().toString(), goal.id, title, due, false, LocalDate.now().toString())) } })
                 }
             }
         } else {
@@ -201,8 +229,17 @@ private fun EmptyGrowthState(title: String, subtitle: String) {
 }
 
 @Composable
-private fun GoalCard(goal: GoalEntity, onAdvance: () -> Unit, onArchive: () -> Unit, onDelete: () -> Unit) {
+private fun GoalCard(
+    goal: GoalEntity,
+    milestones: List<GoalMilestoneEntity>,
+    onAdvance: () -> Unit,
+    onArchive: () -> Unit,
+    onDelete: () -> Unit,
+    onMilestoneToggle: (String, Boolean) -> Unit,
+    onAddMilestone: (String, String) -> Unit
+) {
     val ratio = (goal.currentValue.toFloat() / goal.targetValue.coerceAtLeast(1)).coerceIn(0f, 1f)
+    var showMilestoneDialog by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ghPanel()).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(15.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -220,12 +257,41 @@ private fun GoalCard(goal: GoalEntity, onAdvance: () -> Unit, onArchive: () -> U
         LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = ghViolet(), trackColor = Color.White.copy(alpha = .08f))
         Spacer(Modifier.height(8.dp))
         Text(if (goal.dueDate.isBlank()) "No target date" else "Target date: ${goal.dueDate}", color = ghMuted(), fontSize = 10.sp)
+        Spacer(Modifier.height(9.dp))
+        Text("Milestones " + milestones.count { it.completed } + " / " + milestones.size, color = ghMuted(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        milestones.forEach { milestone ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = milestone.completed, onCheckedChange = { onMilestoneToggle(milestone.id, it) })
+                Column(Modifier.weight(1f)) {
+                    Text(milestone.title, color = ghWhite(), fontSize = 11.sp)
+                    if (milestone.dueDate.isNotBlank()) Text(milestone.dueDate, color = ghMuted(), fontSize = 9.sp)
+                }
+            }
+        }
+        TextButton(onClick = { showMilestoneDialog = true }) { Text("Add milestone", color = ghLilac()) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onAdvance, enabled = goal.status == "Active" && goal.currentValue < goal.targetValue) { Text("+1 progress", color = ghLilac()) }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive goal", tint = ghMuted()) }
             IconButton(onClick = onDelete) { Icon(Icons.Rounded.DeleteOutline, "Delete goal", tint = ghMuted()) }
         }
+    }
+    if (showMilestoneDialog) {
+        var title by remember { mutableStateOf("") }
+        var dueDate by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showMilestoneDialog = false },
+            containerColor = ghPanel(),
+            title = { Text("Add milestone", color = ghWhite()) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(title, { title = it }, label = { Text("Milestone title") }, singleLine = true)
+                    OutlinedTextField(dueDate, { dueDate = it.take(10) }, label = { Text("Due date (YYYY-MM-DD)") }, singleLine = true)
+                }
+            },
+            confirmButton = { TextButton(onClick = { if (title.isNotBlank()) { onAddMilestone(title.trim(), dueDate); showMilestoneDialog = false } }, enabled = title.isNotBlank()) { Text("Add", color = ghLilac()) } },
+            dismissButton = { TextButton(onClick = { showMilestoneDialog = false }) { Text("Cancel", color = ghMuted()) } }
+        )
     }
 }
 
