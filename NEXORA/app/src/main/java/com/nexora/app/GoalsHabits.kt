@@ -190,7 +190,8 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
             if (habits.isEmpty()) EmptyGrowthState("No habits yet", "Add a habit and record each day you complete it.")
             else LazyColumn(contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.heightIn(max = 560.dp)) {
                 items(habits, key = { it.id }) { habit ->
-                    HabitCard(habit, checked = habit.id in checkedIds,
+                    val history by habitDao.observeForHabit(habit.id).collectAsState(initial = emptyList())
+                    HabitCard(habit, checked = habit.id in checkedIds, history = history,
                         onToggle = {
                             scope.launch {
                                 if (habit.id in checkedIds) habitDao.clearCheckIn(habit.id, today)
@@ -296,7 +297,17 @@ private fun GoalCard(
 }
 
 @Composable
-private fun HabitCard(habit: HabitEntity, checked: Boolean, onToggle: () -> Unit, onArchive: () -> Unit) {
+private fun HabitCard(habit: HabitEntity, checked: Boolean, history: List<HabitCheckInEntity>, onToggle: () -> Unit, onArchive: () -> Unit) {
+    val completedDates = history.map { it.date }.toSet()
+    val today = LocalDate.now()
+    val weekStart = today.with(java.time.DayOfWeek.MONDAY)
+    val completedThisWeek = completedDates.count { it >= weekStart.toString() && it <= today.toString() }
+    var cursor = if (today.toString() in completedDates) today else today.minusDays(1)
+    var currentStreak = 0
+    while (cursor.toString() in completedDates) {
+        currentStreak += 1
+        cursor = cursor.minusDays(1)
+    }
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ghPanel()).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onToggle) {
             Icon(if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle today's habit", tint = if (checked) Color(0xFF8ED6B0) else ghLilac(), modifier = Modifier.size(25.dp))
@@ -305,6 +316,7 @@ private fun HabitCard(habit: HabitEntity, checked: Boolean, onToggle: () -> Unit
             Text(habit.title, color = ghWhite(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text("${habit.category} • target ${habit.targetPerWeek} days/week", color = ghMuted(), fontSize = 10.sp)
             Text(if (checked) "Completed today" else "Not checked in today", color = if (checked) Color(0xFF8ED6B0) else ghMuted(), fontSize = 10.sp)
+            Text("This week: " + completedThisWeek + " / " + habit.targetPerWeek + " · Streak: " + currentStreak + " days", color = ghLilac(), fontSize = 10.sp)
         }
         IconButton(onClick = onArchive) { Icon(Icons.Rounded.Archive, "Archive habit", tint = ghMuted()) }
     }
