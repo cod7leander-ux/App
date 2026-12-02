@@ -46,7 +46,7 @@ interface TaskDao {
     suspend fun count(): Int
 }
 
-@Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class, PlannerEventEntity::class, ProjectEntity::class, NoteEntity::class, FinanceEntryEntity::class], version = 3, exportSchema = false)
+@Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class, GoalMilestoneEntity::class, PlannerEventEntity::class, ProjectEntity::class, NoteEntity::class, FinanceEntryEntity::class], version = 4, exportSchema = false)
 abstract class NexoraDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun goalDao(): GoalDao
@@ -72,6 +72,13 @@ abstract class NexoraDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS goal_milestones (id TEXT NOT NULL PRIMARY KEY, goalId TEXT NOT NULL, title TEXT NOT NULL, dueDate TEXT NOT NULL, completed INTEGER NOT NULL, createdAt TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_goal_milestones_goalId ON goal_milestones(goalId)")
+            }
+        }
+
         @Volatile private var INSTANCE: NexoraDatabase? = null
 
         fun getInstance(context: Context): NexoraDatabase =
@@ -80,7 +87,7 @@ abstract class NexoraDatabase : RoomDatabase() {
                     context.applicationContext,
                     NexoraDatabase::class.java,
                     "nexora.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { INSTANCE = it }
             }
     }
 }
