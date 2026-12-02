@@ -138,7 +138,7 @@ private fun NexoraApp() {
                     DestinationScreen(selected) { selected = "Home" }
                 }
             }
-            BottomBar(selected, { selected = it }, Modifier.align(Alignment.BottomCenter))
+            BottomBar(if (selected in setOf("Planner", "Projects", "Notes", "Finance", "Analytics", "Search")) "Profile" else selected, { selected = it }, Modifier.align(Alignment.BottomCenter))
         }
         if (showAddTask) {
             AddTaskDialog(
