@@ -293,7 +293,7 @@ private fun WorkspaceCreateDialog(
 }
 
 @Composable
-fun NexoraSettingsScreen() {
+fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexora_settings", android.content.Context.MODE_PRIVATE) }
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
@@ -316,6 +316,13 @@ fun NexoraSettingsScreen() {
                 Text("Reminder preference saved on this device", color = WsMuted, fontSize = 10.sp)
             }
             Switch(checked = reminders, onCheckedChange = { reminders = it; prefs.edit().putBoolean("reminders", it).apply() })
+        }
+        Text("WORKSPACE", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
+        listOf("Planner", "Projects", "Notes", "Finance", "Analytics").forEach { destination ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(13.dp)).background(WsPanel).clickable { onNavigate(destination) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(destination, color = WsText, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                Icon(Icons.Rounded.ChevronRight, null, tint = WsAccent)
+            }
         }
         Text("DATA & PRIVACY", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
         Text("Your workspace is stored locally in the app database. Cloud sync and bank connections are not enabled.", color = WsMuted, fontSize = 12.sp, lineHeight = 18.sp)
