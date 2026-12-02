@@ -23,10 +23,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-private val WsPanel = Color(0xFF171426)
-private val WsAccent = Color(0xFFC6AEFF)
-private val WsMuted = Color(0xFF9690A8)
-private val WsText = Color(0xFFF7F4FF)
+private val WsPanel get() = LocalNexoraPalette.current.surface
+private val WsAccent get() = LocalNexoraPalette.current.accentSoft
+private val WsMuted get() = LocalNexoraPalette.current.muted
+private val WsText get() = LocalNexoraPalette.current.text
 
 @Entity(tableName = "planner_events")
 data class PlannerEventEntity(
@@ -293,7 +293,7 @@ private fun WorkspaceCreateDialog(
 }
 
 @Composable
-fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}) {
+fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}, onSettingsChanged: () -> Unit = {}) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexora_settings", android.content.Context.MODE_PRIVATE) }
     var language by remember { mutableStateOf(prefs.getString("language", "English") ?: "English") }
@@ -306,16 +306,16 @@ fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}) {
         Spacer(Modifier.height(9.dp))
         Text("Make NEXORA yours.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
-        SettingsChoice("Language", language, listOf("English", "فارسی")) { language = it; prefs.edit().putString("language", it).apply() }
-        SettingsChoice("Calendar", calendar, listOf("Jalali", "Gregorian")) { calendar = it; prefs.edit().putString("calendar", it).apply() }
-        SettingsChoice("Primary currency", currency, listOf("EUR", "USD", "GBP", "IRR", "AED")) { currency = it; prefs.edit().putString("currency", it).apply() }
-        SettingsChoice("Theme", theme, listOf("Dark", "Light", "System")) { theme = it; prefs.edit().putString("theme", it).apply() }
+        SettingsChoice("Language", language, listOf("English", "فارسی")) { language = it; prefs.edit().putString("language", it).apply(); onSettingsChanged() }
+        SettingsChoice("Calendar", calendar, listOf("Jalali", "Gregorian")) { calendar = it; prefs.edit().putString("calendar", it).apply(); onSettingsChanged() }
+        SettingsChoice("Primary currency", currency, listOf("EUR", "USD", "GBP", "IRR", "AED")) { currency = it; prefs.edit().putString("currency", it).apply(); onSettingsChanged() }
+        SettingsChoice("Theme", theme, listOf("Dark", "Light", "System")) { theme = it; prefs.edit().putString("theme", it).apply(); onSettingsChanged() }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Local reminders", color = WsText, fontWeight = FontWeight.SemiBold)
                 Text("Reminder preference saved on this device", color = WsMuted, fontSize = 10.sp)
             }
-            Switch(checked = reminders, onCheckedChange = { reminders = it; prefs.edit().putBoolean("reminders", it).apply() })
+            Switch(checked = reminders, onCheckedChange = { reminders = it; prefs.edit().putBoolean("reminders", it).apply(); onSettingsChanged() })
         }
         Text("WORKSPACE", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
         listOf("Search", "Planner", "Projects", "Notes", "Finance", "Analytics").forEach { destination ->
