@@ -82,21 +82,21 @@ private fun NexoraApp() {
                 Header()
                 Spacer(Modifier.height(28.dp))
                 if (selected == "Home") {
-                    Text("YOUR DAY, IN FOCUS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Text("YOUR DAY, IN FOCUS", color = muted(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(12.dp))
-                    FocusPanel(progress, completed, tasks.size)
+                    Focuspanel()(progress, completed, tasks.size)
                     Spacer(Modifier.height(26.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text("Today's priorities", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("Today's priorities", color = white(), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         TextButton(onClick = { showAddTask = true }) {
-                            Icon(Icons.Rounded.Add, null, tint = Lilac, modifier = Modifier.size(17.dp))
+                            Icon(Icons.Rounded.Add, null, tint = lilac(), modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add task", color = Lilac, fontSize = 12.sp)
+                            Text("Add task", color = lilac(), fontSize = 12.sp)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     if (tasks.isEmpty()) {
-                        Text("Nothing planned yet. Add your first task.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(vertical = 18.dp))
+                        Text("Nothing planned yet. Add your first task.", color = muted(), fontSize = 12.sp, modifier = Modifier.padding(vertical = 18.dp))
                     }
                     tasks.forEach { task ->
                         TaskRow(
@@ -146,8 +146,8 @@ private fun AddTaskDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit
     var time by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Panel,
-        title = { Text("Create a task", color = White, fontWeight = FontWeight.Bold) },
+        containerColor = panel(),
+        title = { Text("Create a task", color = white(), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Task title") }, singleLine = true)
@@ -156,10 +156,10 @@ private fun AddTaskDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit
         },
         confirmButton = {
             TextButton(onClick = { if (title.isNotBlank()) onAdd(title, time) }, enabled = title.isNotBlank()) {
-                Text("Add task", color = Lilac)
+                Text("Add task", color = lilac())
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Muted) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = muted()) } }
     )
 }
 
@@ -169,24 +169,24 @@ private fun Header() {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(27.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(listOf(Violet, Color(0xFF5433A5)))), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.AutoAwesome, null, tint = White, modifier = Modifier.size(17.dp))
+                Box(Modifier.size(27.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(listOf(violet(), Color(0xFF5433A5)))), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.AutoAwesome, null, tint = white(), modifier = Modifier.size(17.dp))
                 }
                 Spacer(Modifier.width(9.dp))
-                Text("NEXORA", color = White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                Text("NEXORA", color = white(), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
             }
             Spacer(Modifier.height(17.dp))
-            Text("Make today count.", color = White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text(date.uppercase(), color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+            Text("Make today count.", color = white(), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(date.uppercase(), color = muted(), fontSize = 10.sp, letterSpacing = 2.sp)
         }
         Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF211A35)).border(1.dp, Color(0xFF51416F), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.PersonOutline, null, tint = Lilac)
+            Icon(Icons.Rounded.PersonOutline, null, tint = lilac())
         }
     }
 }
 
 @Composable
-private fun FocusPanel(progress: Float, completed: Int, total: Int) {
+private fun Focuspanel()(progress: Float, completed: Int, total: Int) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF35235C), Color(0xFF1B1730), Color(0xFF171426))))
@@ -195,19 +195,19 @@ private fun FocusPanel(progress: Float, completed: Int, total: Int) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("DAILY MOMENTUM", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+                    Text("DAILY MOMENTUM", color = lilac(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
                     Spacer(Modifier.height(7.dp))
-                    Text("$completed of $total tasks done", color = White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Small steps create big change.", color = Muted, fontSize = 12.sp)
+                    Text("$completed of $total tasks done", color = white(), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Small steps create big change.", color = muted(), fontSize = 12.sp)
                 }
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = Lilac, trackColor = Color.White.copy(alpha = .10f), strokeWidth = 6.dp)
-                    Text("${(progress * 100).toInt()}%", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = lilac(), trackColor = Color.white().copy(alpha = .10f), strokeWidth = 6.dp)
+                    Text("${(progress * 100).toInt()}%", color = white(), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = .10f))) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Violet, Lilac))))
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.white().copy(alpha = .10f))) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(violet(), lilac()))))
             }
         }
     }
@@ -216,8 +216,8 @@ private fun FocusPanel(progress: Float, completed: Int, total: Int) {
 @Composable
 private fun SectionTitle(title: String, action: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        Text(action, color = Lilac, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, color = white(), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(action, color = lilac(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -225,18 +225,18 @@ private fun SectionTitle(title: String, action: String) {
 private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xCC191626))
-            .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(17.dp))
+            .border(1.dp, Color.white().copy(alpha = .055f), RoundedCornerShape(17.dp))
             .clickable(onClick = onToggle).padding(start = 14.dp, end = 7.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(if (task.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle task", tint = if (task.done) Lilac else Muted, modifier = Modifier.size(22.dp))
+        Icon(if (task.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, "Toggle task", tint = if (task.done) lilac() else muted(), modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(task.title, color = if (task.done) Muted else White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Text(task.time, color = Muted, fontSize = 10.sp)
+            Text(task.title, color = if (task.done) muted() else white(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(task.time, color = muted(), fontSize = 10.sp)
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Rounded.DeleteOutline, "Delete task", tint = Muted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.DeleteOutline, "Delete task", tint = muted(), modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -244,22 +244,22 @@ private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit
 @Composable
 private fun OrbitStats() {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatPanel("GOALS", "03", "in progress", Icons.Rounded.Flag, Modifier.weight(1f))
-        StatPanel("HABITS", "05", "this week", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
-        StatPanel("STREAK", "4", "day run", Icons.Rounded.LocalFireDepartment, Modifier.weight(1f))
+        Statpanel()("GOALS", "03", "in progress", Icons.Rounded.Flag, Modifier.weight(1f))
+        Statpanel()("HABITS", "05", "this week", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
+        Statpanel()("STREAK", "4", "day run", Icons.Rounded.LocalFireDepartment, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatPanel(label: String, value: String, caption: String, icon: ImageVector, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Panel.copy(alpha = .92f))
-        .border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(12.dp)) {
-        Icon(icon, null, tint = Lilac, modifier = Modifier.size(17.dp))
+private fun Statpanel()(label: String, value: String, caption: String, icon: ImageVector, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(panel().copy(alpha = .92f))
+        .border(1.dp, Color.white().copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(12.dp)) {
+        Icon(icon, null, tint = lilac(), modifier = Modifier.size(17.dp))
         Spacer(Modifier.height(13.dp))
-        Text(value, color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+        Text(value, color = white(), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = muted(), fontSize = 9.sp, letterSpacing = 1.sp)
         Spacer(Modifier.height(4.dp))
-        Text(caption, color = Lilac, fontSize = 9.sp)
+        Text(caption, color = lilac(), fontSize = 9.sp)
     }
 }
 
@@ -272,32 +272,32 @@ private fun AiBanner(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF5A3D91)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.AutoAwesome, null, tint = White)
+            Icon(Icons.Rounded.AutoAwesome, null, tint = white())
         }
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
-            Text("NEXORA AI", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("Your intelligent planning companion", color = Muted, fontSize = 10.sp)
+            Text("NEXORA AI", color = white(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("Your intelligent planning companion", color = muted(), fontSize = 10.sp)
         }
-        Icon(Icons.Rounded.ArrowForward, null, tint = Lilac)
+        Icon(Icons.Rounded.ArrowForward, null, tint = lilac())
     }
 }
 
 @Composable
 private fun DestinationScreen(destination: String, onBack: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-        Text(destination.uppercase(), color = Lilac, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Text(destination.uppercase(), color = lilac(), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         Text(when (destination) {
             "Planner" -> "Plan with intention."
             "Goals" -> "Build your bigger picture."
             "AI" -> "Think beyond the to-do list."
             else -> "Your personal space."
-        }, color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        }, color = white(), fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        Text("This area is part of the NEXORA foundation. Its full feature set will be implemented in the next development steps.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
+        Text("This area is part of the NEXORA foundation. Its full feature set will be implemented in the next development steps.", color = muted(), fontSize = 13.sp, lineHeight = 20.sp)
         Spacer(Modifier.height(24.dp))
-        OutlinedButton(onClick = onBack, border = androidx.compose.foundation.BorderStroke(1.dp, Violet)) { Text("Back to dashboard", color = Lilac) }
+        OutlinedButton(onClick = onBack, border = androidx.compose.foundation.BorderStroke(1.dp, violet())) { Text("Back to dashboard", color = lilac()) }
     }
 }
 
@@ -319,9 +319,9 @@ private fun BottomBar(selected: String, onSelect: (String) -> Unit, modifier: Mo
         items.forEach { (label, icon) ->
             val active = selected == label
             Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { onSelect(label) }.padding(vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(icon, label, tint = if (active) Lilac else Muted, modifier = Modifier.size(21.dp))
+                Icon(icon, label, tint = if (active) lilac() else muted(), modifier = Modifier.size(21.dp))
                 Spacer(Modifier.height(4.dp))
-                Text(label, color = if (active) Lilac else Muted, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                Text(label, color = if (active) lilac() else muted(), fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
             }
         }
     }
