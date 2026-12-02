@@ -93,6 +93,9 @@ interface GoalDao {
     @Query("DELETE FROM goal_milestones WHERE id = :id")
     suspend fun deleteMilestone(id: String)
 
+    @Query("DELETE FROM goal_milestones WHERE goalId = :goalId")
+    suspend fun deleteMilestonesForGoal(goalId: String)
+
     @Query("UPDATE goals SET currentValue = MIN(targetValue, currentValue + 1), status = CASE WHEN currentValue + 1 >= targetValue THEN 'Completed' ELSE status END WHERE id = :id")
     suspend fun advance(id: String)
 
@@ -181,8 +184,9 @@ fun NexoraGoalsHabitsScreen(database: NexoraDatabase) {
                     GoalCard(goal, milestones,
                         onAdvance = { scope.launch { goalDao.advance(goal.id) } },
                         onArchive = { scope.launch { goalDao.setStatus(goal.id, "Archived") } },
-                        onDelete = { scope.launch { goalDao.delete(goal.id) } },
+                        onDelete = { scope.launch { goalDao.deleteMilestonesForGoal(goal.id); goalDao.delete(goal.id) } },
                         onMilestoneToggle = { id, checked -> scope.launch { goalDao.setMilestoneCompleted(id, checked) } },
+                        onMilestoneDelete = { id -> scope.launch { goalDao.deleteMilestone(id) } },
                         onAddMilestone = { title, due -> scope.launch { goalDao.addMilestone(GoalMilestoneEntity(UUID.randomUUID().toString(), goal.id, title, due, false, LocalDate.now().toString())) } })
                 }
             }
@@ -237,6 +241,7 @@ private fun GoalCard(
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     onMilestoneToggle: (String, Boolean) -> Unit,
+    onMilestoneDelete: (String) -> Unit,
     onAddMilestone: (String, String) -> Unit
 ) {
     val ratio = (goal.currentValue.toFloat() / goal.targetValue.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -267,6 +272,7 @@ private fun GoalCard(
                     Text(milestone.title, color = ghWhite(), fontSize = 11.sp)
                     if (milestone.dueDate.isNotBlank()) Text(milestone.dueDate, color = ghMuted(), fontSize = 9.sp)
                 }
+                IconButton(onClick = { onMilestoneDelete(milestone.id) }) { Icon(Icons.Rounded.DeleteOutline, "Delete milestone", tint = ghMuted()) }
             }
         }
         TextButton(onClick = { showMilestoneDialog = true }) { Text("Add milestone", color = ghLilac()) }
