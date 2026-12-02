@@ -55,8 +55,13 @@ class MainActivity : ComponentActivity() {
 private fun NexoraApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE) }
-    val repository = remember { TaskRepository(NexoraDatabase.getInstance(context).taskDao()) }
+    val database = remember { NexoraDatabase.getInstance(context) }
+    val repository = remember(database) { TaskRepository(database.taskDao()) }
     val tasks by repository.observeTasks().collectAsStateWithLifecycle(initialValue = emptyList())
+    val goals by database.goalDao().observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
+    val habits by database.habitDao().observeActive().collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by database.workspaceDao().observeProjects().collectAsStateWithLifecycle(initialValue = emptyList())
+    val events by database.workspaceDao().observeEvents().collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     val settingsPrefs = remember { context.getSharedPreferences("nexora_settings", android.content.Context.MODE_PRIVATE) }
     var themeMode by remember { mutableStateOf(settingsPrefs.getString("theme", "Dark") ?: "Dark") }
@@ -106,20 +111,27 @@ private fun NexoraApp() {
                         )
                         Spacer(Modifier.height(9.dp))
                     }
+                    Spacer(Modifier.height(18.dp))
+                    HomeOverview(
+                        activeGoals = goals.count { it.status == "Active" },
+                        activeHabits = habits.size,
+                        activeProjects = projects.count { it.status == "Active" },
+                        upcomingEvents = events.count { it.date >= LocalDate.now().toString() }
+                    )
                     Spacer(Modifier.height(22.dp))
                     AiBanner { selected = "AI" }
                 } else if (selected == "AI") {
                     NexoraAiScreen(tasks.map { com.nexora.app.ai.AiTaskRecord(it.title, it.time, it.done) })
                 } else if (selected == "Goals") {
-                    NexoraGoalsHabitsScreen(NexoraDatabase.getInstance(context))
+                    NexoraGoalsHabitsScreen(database)
                 } else if (selected == "Planner" || selected == "Projects" || selected == "Notes" || selected == "Finance") {
-                    NexoraWorkspaceScreen(NexoraDatabase.getInstance(context), selected)
+                    NexoraWorkspaceScreen(database, selected)
                 } else if (selected == "Profile") {
                     NexoraSettingsScreen(onNavigate = { selected = it }, onSettingsChanged = { themeMode = settingsPrefs.getString("theme", "Dark") ?: "Dark"; appLanguage = settingsPrefs.getString("language", "English") ?: "English" })
                 } else if (selected == "Analytics") {
-                    NexoraAnalyticsScreen(NexoraDatabase.getInstance(context), tasks)
+                    NexoraAnalyticsScreen(database, tasks)
                 } else if (selected == "Search") {
-                    NexoraSearchScreen(NexoraDatabase.getInstance(context), tasks)
+                    NexoraSearchScreen(database, tasks)
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
@@ -242,6 +254,36 @@ private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit
 }
 
 @Composable
+
+@Composable
+private fun HomeOverview(activeGoals: Int, activeHabits: Int, activeProjects: Int, upcomingEvents: Int) {
+    Column(Modifier.fillMaxWidth()) {
+        Text("WORKSPACE OVERVIEW", color = muted(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+        Spacer(Modifier.height(9.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomeMetric("Goals", activeGoals.toString(), Icons.Rounded.Flag, Modifier.weight(1f))
+            HomeMetric("Habits", activeHabits.toString(), Icons.Rounded.AutoAwesome, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomeMetric("Projects", activeProjects.toString(), Icons.Rounded.FolderOpen, Modifier.weight(1f))
+            HomeMetric("Upcoming", upcomingEvents.toString(), Icons.Rounded.CalendarMonth, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun HomeMetric(label: String, value: String, icon: ImageVector, modifier: Modifier) {
+    Row(modifier.clip(RoundedCornerShape(15.dp)).background(panel()).border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(15.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = lilac(), modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(9.dp))
+        Column {
+            Text(value, color = white(), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(label, color = muted(), fontSize = 10.sp)
+        }
+    }
+}
+
 @Composable
 private fun AiBanner(onClick: () -> Unit) {
     Row(
