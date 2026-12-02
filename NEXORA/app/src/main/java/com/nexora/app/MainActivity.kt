@@ -201,12 +201,12 @@ private fun FocusPanel(progress: Float, completed: Int, total: Int) {
                     Text("Small steps create big change.", color = muted(), fontSize = 12.sp)
                 }
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = lilac(), trackColor = Color.white().copy(alpha = .10f), strokeWidth = 6.dp)
+                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(), color = lilac(), trackColor = Color.White.copy(alpha = .10f), strokeWidth = 6.dp)
                     Text("${(progress * 100).toInt()}%", color = white(), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.white().copy(alpha = .10f))) {
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = .10f))) {
                 Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(violet(), lilac()))))
             }
         }
@@ -225,7 +225,7 @@ private fun SectionTitle(title: String, action: String) {
 private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Color(0xCC191626))
-            .border(1.dp, Color.white().copy(alpha = .055f), RoundedCornerShape(17.dp))
+            .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(17.dp))
             .clickable(onClick = onToggle).padding(start = 14.dp, end = 7.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -242,27 +242,6 @@ private fun TaskRow(task: TaskEntity, onToggle: () -> Unit, onDelete: () -> Unit
 }
 
 @Composable
-private fun OrbitStats() {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatPanel("GOALS", "03", "in progress", Icons.Rounded.Flag, Modifier.weight(1f))
-        StatPanel("HABITS", "05", "this week", Icons.Rounded.AutoAwesome, Modifier.weight(1f))
-        StatPanel("STREAK", "4", "day run", Icons.Rounded.LocalFireDepartment, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun StatPanel(label: String, value: String, caption: String, icon: ImageVector, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(panel().copy(alpha = .92f))
-        .border(1.dp, Color.white().copy(alpha = .06f), RoundedCornerShape(18.dp)).padding(12.dp)) {
-        Icon(icon, null, tint = lilac(), modifier = Modifier.size(17.dp))
-        Spacer(Modifier.height(13.dp))
-        Text(value, color = white(), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = muted(), fontSize = 9.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(caption, color = lilac(), fontSize = 9.sp)
-    }
-}
-
 @Composable
 private fun AiBanner(onClick: () -> Unit) {
     Row(
