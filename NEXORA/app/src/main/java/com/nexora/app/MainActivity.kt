@@ -108,6 +108,8 @@ private fun NexoraApp() {
                     NexoraSettingsScreen(onNavigate = { selected = it })
                 } else if (selected == "Analytics") {
                     NexoraAnalyticsScreen(NexoraDatabase.getInstance(context), tasks)
+                } else if (selected == "Search") {
+                    NexoraSearchScreen(NexoraDatabase.getInstance(context), tasks)
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
