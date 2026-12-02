@@ -318,7 +318,7 @@ fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}) {
             Switch(checked = reminders, onCheckedChange = { reminders = it; prefs.edit().putBoolean("reminders", it).apply() })
         }
         Text("WORKSPACE", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
-        listOf("Planner", "Projects", "Notes", "Finance", "Analytics").forEach { destination ->
+        listOf("Search", "Planner", "Projects", "Notes", "Finance", "Analytics").forEach { destination ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(13.dp)).background(WsPanel).clickable { onNavigate(destination) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(destination, color = WsText, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
                 Icon(Icons.Rounded.ChevronRight, null, tint = WsAccent)
@@ -397,6 +397,51 @@ private fun AnalyticsMetric(label: String, value: String, progress: Float?) {
         if (progress != null) {
             Spacer(Modifier.height(8.dp))
             LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = WsAccent, trackColor = Color.White.copy(alpha = .08f))
+        }
+    }
+}
+
+
+private data class WorkspaceSearchHit(val type: String, val title: String, val detail: String)
+
+@Composable
+fun NexoraSearchScreen(database: NexoraDatabase, tasks: List<TaskEntity>) {
+    val dao = remember(database) { database.workspaceDao() }
+    val goals by remember(database) { database.goalDao().observeAll() }.collectAsState(initial = emptyList())
+    val habits by remember(database) { database.habitDao().observeActive() }.collectAsState(initial = emptyList())
+    val projects by dao.observeProjects().collectAsState(initial = emptyList())
+    val notes by dao.observeNotes().collectAsState(initial = emptyList())
+    val finance by dao.observeFinance().collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    val hits = buildList {
+        tasks.forEach { add(WorkspaceSearchHit("Task", it.title, if (it.done) "Completed" else "Open")) }
+        goals.forEach { add(WorkspaceSearchHit("Goal", it.title, it.category + " · " + it.status)) }
+        habits.forEach { add(WorkspaceSearchHit("Habit", it.title, it.category)) }
+        projects.forEach { add(WorkspaceSearchHit("Project", it.title, it.status + " · " + it.priority)) }
+        notes.forEach { add(WorkspaceSearchHit("Note", it.title, it.category + " · " + it.body.take(90))) }
+        finance.forEach { add(WorkspaceSearchHit("Finance", it.title, it.type + " · " + it.amountMinor / 100.0 + " " + it.currency)) }
+    }.filter {
+        query.isNotBlank() && (it.title.contains(query, ignoreCase = true) || it.detail.contains(query, ignoreCase = true) || it.type.contains(query, ignoreCase = true))
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text("GLOBAL SEARCH", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Spacer(Modifier.height(9.dp))
+        Text("Find anything.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = WsAccent) },
+            placeholder = { Text("Search your local workspace") }
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(if (query.isBlank()) "Search stays on this device." else hits.size.toString() + " matching records", color = WsMuted, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        if (query.isNotBlank() && hits.isEmpty()) WorkspaceEmpty("No matches found", "Try another title, category, or keyword.")
+        else LazyColumn(Modifier.heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(hits) { hit -> WorkspaceRecord(hit.title, hit.type + " · " + hit.detail, "", {}) }
         }
     }
 }
