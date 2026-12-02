@@ -46,11 +46,12 @@ interface TaskDao {
     suspend fun count(): Int
 }
 
-@Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class], version = 2, exportSchema = false)
+@Database(entities = [TaskEntity::class, GoalEntity::class, HabitEntity::class, HabitCheckInEntity::class, PlannerEventEntity::class, ProjectEntity::class, NoteEntity::class, FinanceEntryEntity::class], version = 3, exportSchema = false)
 abstract class NexoraDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun goalDao(): GoalDao
     abstract fun habitDao(): HabitDao
+    abstract fun workspaceDao(): WorkspaceDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -62,6 +63,15 @@ abstract class NexoraDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS planner_events (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, date TEXT NOT NULL, startTime TEXT NOT NULL, endTime TEXT NOT NULL, category TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS projects (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, status TEXT NOT NULL, priority TEXT NOT NULL, dueDate TEXT NOT NULL, createdAt TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS notes (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, category TEXT NOT NULL, updatedAt TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS finance_entries (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, amountMinor INTEGER NOT NULL, currency TEXT NOT NULL, type TEXT NOT NULL, category TEXT NOT NULL, date TEXT NOT NULL)")
+            }
+        }
+
         @Volatile private var INSTANCE: NexoraDatabase? = null
 
         fun getInstance(context: Context): NexoraDatabase =
@@ -70,7 +80,7 @@ abstract class NexoraDatabase : RoomDatabase() {
                     context.applicationContext,
                     NexoraDatabase::class.java,
                     "nexora.db"
-                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
             }
     }
 }
