@@ -102,6 +102,10 @@ private fun NexoraApp() {
                     NexoraAiScreen(tasks.map { com.nexora.app.ai.AiTaskRecord(it.title, it.time, it.done) })
                 } else if (selected == "Goals") {
                     NexoraGoalsHabitsScreen(NexoraDatabase.getInstance(context))
+                } else if (selected == "Planner" || selected == "Projects" || selected == "Notes" || selected == "Finance") {
+                    NexoraWorkspaceScreen(NexoraDatabase.getInstance(context), selected)
+                } else if (selected == "Profile") {
+                    NexoraSettingsScreen()
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
