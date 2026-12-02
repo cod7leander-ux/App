@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.LayoutDirection
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,12 +34,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Night = Color(0xFF090811)
-private val Panel = Color(0xFF171426)
-private val Violet = Color(0xFF9B70FF)
-private val Lilac = Color(0xFFC6AEFF)
-private val Muted = Color(0xFF9690A8)
-private val White = Color(0xFFF7F4FF)
+private val Night get() = LocalNexoraPalette.current.background
+private val Panel get() = LocalNexoraPalette.current.surface
+private val Violet get() = LocalNexoraPalette.current.accent
+private val Lilac get() = LocalNexoraPalette.current.accentSoft
+private val Muted get() = LocalNexoraPalette.current.muted
+private val White get() = LocalNexoraPalette.current.text
 private const val PREFS_NAME = "nexora_local_data"
 
 class MainActivity : ComponentActivity() {
@@ -55,6 +58,10 @@ private fun NexoraApp() {
     val repository = remember { TaskRepository(NexoraDatabase.getInstance(context).taskDao()) }
     val tasks by repository.observeTasks().collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
+    val settingsPrefs = remember { context.getSharedPreferences("nexora_settings", android.content.Context.MODE_PRIVATE) }
+    var themeMode by remember { mutableStateOf(settingsPrefs.getString("theme", "Dark") ?: "Dark") }
+    var appLanguage by remember { mutableStateOf(settingsPrefs.getString("language", "English") ?: "English") }
+    val useDark = themeMode == "Dark" || (themeMode == "System" && isSystemInDarkTheme())
     var selected by remember { mutableStateOf("Home") }
     var showAddTask by remember { mutableStateOf(false) }
 
@@ -64,8 +71,11 @@ private fun NexoraApp() {
 
     val completed = tasks.count { it.done }
     val progress = if (tasks.isEmpty()) 0f else completed.toFloat() / tasks.size
-    MaterialTheme(colorScheme = darkColorScheme(background = Night, surface = Panel, primary = Violet, onBackground = White, onSurface = White)) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF151027), Night, Color(0xFF090811))))) {
+    NexoraPaletteProvider(dark = useDark) {
+        val palette = LocalNexoraPalette.current
+        CompositionLocalProvider(LocalLayoutDirection provides if (appLanguage == "فارسی") LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        MaterialTheme(colorScheme = if (useDark) darkColorScheme(background = palette.background, surface = palette.surface, primary = palette.accent, onBackground = palette.text, onSurface = palette.text) else lightColorScheme(background = palette.background, surface = palette.surface, primary = palette.accent, onBackground = palette.text, onSurface = palette.text)) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (useDark) listOf(Color(0xFF151027), palette.background, palette.background) else listOf(palette.background, palette.background)))) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 22.dp, bottom = 112.dp)
             ) {
@@ -105,7 +115,7 @@ private fun NexoraApp() {
                 } else if (selected == "Planner" || selected == "Projects" || selected == "Notes" || selected == "Finance") {
                     NexoraWorkspaceScreen(NexoraDatabase.getInstance(context), selected)
                 } else if (selected == "Profile") {
-                    NexoraSettingsScreen(onNavigate = { selected = it })
+                    NexoraSettingsScreen(onNavigate = { selected = it }, onSettingsChanged = { themeMode = settingsPrefs.getString("theme", "Dark") ?: "Dark"; appLanguage = settingsPrefs.getString("language", "English") ?: "English" })
                 } else if (selected == "Analytics") {
                     NexoraAnalyticsScreen(NexoraDatabase.getInstance(context), tasks)
                 } else if (selected == "Search") {
@@ -124,6 +134,8 @@ private fun NexoraApp() {
                     showAddTask = false
                 }
             )
+        }
+        }
         }
     }
 }
