@@ -106,7 +106,7 @@ fun NexoraWorkspaceScreen(database: NexoraDatabase, section: String) {
     val today = remember { LocalDate.now().toString() }
 
     Column(Modifier.fillMaxWidth()) {
-        Text(section.uppercase(), color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text(section.uppercase(), color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(9.dp))
         Text(
             when (section) {
@@ -115,7 +115,7 @@ fun NexoraWorkspaceScreen(database: NexoraDatabase, section: String) {
                 "Notes" -> "Keep your thoughts in one place."
                 else -> "Understand where your money goes."
             },
-            color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold
+            color = wsText(), fontSize = 24.sp, fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(7.dp))
         Text(
@@ -124,32 +124,32 @@ fun NexoraWorkspaceScreen(database: NexoraDatabase, section: String) {
                 "Projects" -> "${projects.count { it.status == "Active" }} active projects"
                 "Notes" -> "${notes.size} saved notes"
                 else -> "${finance.size} recorded transactions · original currencies preserved"
-            }, color = WsMuted, fontSize = 11.sp
+            }, color = wsMuted(), fontSize = 11.sp
         )
         Spacer(Modifier.height(17.dp))
         if (section == "Finance") {
             val income = finance.filter { it.type == "Income" }.groupBy { it.currency }
             val expense = finance.filter { it.type == "Expense" }.groupBy { it.currency }
-            Card(colors = CardDefaults.cardColors(containerColor = WsPanel), shape = RoundedCornerShape(18.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = wsPanel()), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp)) {
-                    Text("Recorded totals by currency", color = WsText, fontWeight = FontWeight.SemiBold)
+                    Text("Recorded totals by currency", color = wsText(), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(7.dp))
                     (income.keys + expense.keys).distinct().sorted().forEach { currency ->
                         val inc = income[currency].orEmpty().sumOf { it.amountMinor }
                         val out = expense[currency].orEmpty().sumOf { it.amountMinor }
-                        Text("$currency  ·  Income ${inc / 100.0}  ·  Expenses ${out / 100.0}  ·  Net ${(inc - out) / 100.0}", color = WsAccent, fontSize = 11.sp)
+                        Text("$currency  ·  Income ${inc / 100.0}  ·  Expenses ${out / 100.0}  ·  Net ${(inc - out) / 100.0}", color = wsAccent(), fontSize = 11.sp)
                     }
-                    if (finance.isEmpty()) Text("Add transactions to see real totals. No sample balances are shown.", color = WsMuted, fontSize = 11.sp)
+                    if (finance.isEmpty()) Text("Add transactions to see real totals. No sample balances are shown.", color = wsMuted(), fontSize = 11.sp)
                 }
             }
             Spacer(Modifier.height(10.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Your records", color = WsText, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Your records", color = wsText(), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             FilledTonalButton(onClick = { showCreate = true }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFF392858))) {
-                Icon(Icons.Rounded.Add, null, tint = WsAccent)
+                Icon(Icons.Rounded.Add, null, tint = wsAccent())
                 Spacer(Modifier.width(4.dp))
-                Text(if (section == "Finance") "Add entry" else "Create", color = WsAccent)
+                Text(if (section == "Finance") "Add entry" else "Create", color = wsAccent())
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -166,14 +166,14 @@ fun NexoraWorkspaceScreen(database: NexoraDatabase, section: String) {
                 if (projects.isEmpty()) WorkspaceEmpty("No projects yet", "Create a project to organize related work and tasks.")
                 else LazyColumn(Modifier.heightIn(max = 540.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     items(projects, key = { it.id }) { project ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(WsPanel).padding(14.dp)) {
-                            Text(project.title, color = WsText, fontWeight = FontWeight.SemiBold)
-                            Text(project.description.ifBlank { "No description" }, color = WsMuted, fontSize = 11.sp)
-                            Text("${project.status} · ${project.priority} priority · due ${project.dueDate.ifBlank { "not set" }}", color = WsAccent, fontSize = 10.sp)
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(wsPanel()).padding(14.dp)) {
+                            Text(project.title, color = wsText(), fontWeight = FontWeight.SemiBold)
+                            Text(project.description.ifBlank { "No description" }, color = wsMuted(), fontSize = 11.sp)
+                            Text("${project.status} · ${project.priority} priority · due ${project.dueDate.ifBlank { "not set" }}", color = wsAccent(), fontSize = 10.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                TextButton(onClick = { scope.launch { dao.setProjectStatus(project.id, if (project.status == "Active") "Paused" else "Active") } }) { Text(if (project.status == "Active") "Pause" else "Resume", color = WsAccent) }
-                                TextButton(onClick = { scope.launch { dao.setProjectStatus(project.id, "Completed") } }) { Text("Complete", color = WsAccent) }
-                                TextButton(onClick = { scope.launch { dao.deleteProject(project.id) } }) { Text("Delete", color = WsMuted) }
+                                TextButton(onClick = { scope.launch { dao.setProjectStatus(project.id, if (project.status == "Active") "Paused" else "Active") } }) { Text(if (project.status == "Active") "Pause" else "Resume", color = wsAccent()) }
+                                TextButton(onClick = { scope.launch { dao.setProjectStatus(project.id, "Completed") } }) { Text("Complete", color = wsAccent()) }
+                                TextButton(onClick = { scope.launch { dao.deleteProject(project.id) } }) { Text("Delete", color = wsMuted()) }
                             }
                         }
                     }
@@ -232,21 +232,21 @@ fun NexoraWorkspaceScreen(database: NexoraDatabase, section: String) {
 @Composable
 private fun WorkspaceEmpty(title: String, subtitle: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Rounded.AutoAwesome, null, tint = WsAccent, modifier = Modifier.size(30.dp))
+        Icon(Icons.Rounded.AutoAwesome, null, tint = wsAccent(), modifier = Modifier.size(30.dp))
         Spacer(Modifier.height(9.dp))
-        Text(title, color = WsText, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = WsMuted, fontSize = 11.sp)
+        Text(title, color = wsText(), fontWeight = FontWeight.Bold)
+        Text(subtitle, color = wsMuted(), fontSize = 11.sp)
     }
 }
 
 @Composable
 private fun WorkspaceRecord(title: String, detail: String, action: String, onAction: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(WsPanel).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(wsPanel()).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = WsText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            Text(detail, color = WsMuted, fontSize = 10.sp, lineHeight = 16.sp)
+            Text(title, color = wsText(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(detail, color = wsMuted(), fontSize = 10.sp, lineHeight = 16.sp)
         }
-        TextButton(onClick = onAction) { Text(action, color = WsMuted, fontSize = 10.sp) }
+        TextButton(onClick = onAction) { Text(action, color = wsMuted(), fontSize = 10.sp) }
     }
 }
 
@@ -264,8 +264,8 @@ private fun WorkspaceCreateDialog(
     var type by remember { mutableStateOf(typeChoices.firstOrNull() ?: "Income") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = WsPanel,
-        title = { Text(title, color = WsText, fontWeight = FontWeight.Bold) },
+        containerColor = wsPanel(),
+        title = { Text(title, color = wsText(), fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 if (typeChoices.isNotEmpty()) {
@@ -287,8 +287,8 @@ private fun WorkspaceCreateDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(values.map { it.value.trim() }) }) { Text("Save", color = WsAccent) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WsMuted) } }
+        confirmButton = { TextButton(onClick = { onSave(values.map { it.value.trim() }) }) { Text("Save", color = wsAccent()) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = wsMuted()) } }
     )
 }
 
@@ -302,9 +302,9 @@ fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}, onSettingsChanged: (
     var theme by remember { mutableStateOf(prefs.getString("theme", "Dark") ?: "Dark") }
     var reminders by remember { mutableStateOf(prefs.getBoolean("reminders", true)) }
     Column(Modifier.fillMaxWidth()) {
-        Text("PERSONALIZATION", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("PERSONALIZATION", color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(9.dp))
-        Text("Make NEXORA yours.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("Make NEXORA yours.", color = wsText(), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(18.dp))
         SettingsChoice("Language", language, listOf("English", "فارسی")) { language = it; prefs.edit().putString("language", it).apply(); onSettingsChanged() }
         SettingsChoice("Calendar", calendar, listOf("Jalali", "Gregorian")) { calendar = it; prefs.edit().putString("calendar", it).apply(); onSettingsChanged() }
@@ -312,22 +312,22 @@ fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}, onSettingsChanged: (
         SettingsChoice("Theme", theme, listOf("Dark", "Light", "System")) { theme = it; prefs.edit().putString("theme", it).apply(); onSettingsChanged() }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Local reminders", color = WsText, fontWeight = FontWeight.SemiBold)
-                Text("Reminder preference saved on this device", color = WsMuted, fontSize = 10.sp)
+                Text("Local reminders", color = wsText(), fontWeight = FontWeight.SemiBold)
+                Text("Reminder preference saved on this device", color = wsMuted(), fontSize = 10.sp)
             }
             Switch(checked = reminders, onCheckedChange = { reminders = it; prefs.edit().putBoolean("reminders", it).apply(); onSettingsChanged() })
         }
-        Text("WORKSPACE", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
+        Text("WORKSPACE", color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
         listOf("Search", "Planner", "Projects", "Notes", "Finance", "Analytics").forEach { destination ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(13.dp)).background(WsPanel).clickable { onNavigate(destination) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(destination, color = WsText, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                Icon(Icons.Rounded.ChevronRight, null, tint = WsAccent)
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(13.dp)).background(wsPanel()).clickable { onNavigate(destination) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(destination, color = wsText(), modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                Icon(Icons.Rounded.ChevronRight, null, tint = wsAccent())
             }
         }
-        Text("DATA & PRIVACY", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
-        Text("Your workspace is stored locally in the app database. Cloud sync and bank connections are not enabled.", color = WsMuted, fontSize = 12.sp, lineHeight = 18.sp)
+        Text("DATA & PRIVACY", color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 22.dp, bottom = 9.dp))
+        Text("Your workspace is stored locally in the app database. Cloud sync and bank connections are not enabled.", color = wsMuted(), fontSize = 12.sp, lineHeight = 18.sp)
         Spacer(Modifier.height(16.dp))
-        Text("NEXORA · Take Control of Your Life.", color = WsMuted, fontSize = 10.sp)
+        Text("NEXORA · Take Control of Your Life.", color = wsMuted(), fontSize = 10.sp)
     }
 }
 
@@ -335,11 +335,11 @@ fun NexoraSettingsScreen(onNavigate: (String) -> Unit = {}, onSettingsChanged: (
 private fun SettingsChoice(title: String, value: String, options: List<String>, onChoose: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(title, color = WsText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(title, color = wsText(), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         Box {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(WsPanel).clickable { expanded = true }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(value, color = WsAccent, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ExpandMore, null, tint = WsMuted)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(wsPanel()).clickable { expanded = true }.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(value, color = wsAccent(), modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ExpandMore, null, tint = wsMuted())
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { option ->
@@ -363,20 +363,20 @@ fun NexoraAnalyticsScreen(database: NexoraDatabase, tasks: List<TaskEntity>) {
     val activeGoals = goals.filter { it.status == "Active" }
     val averageGoalProgress = if (activeGoals.isEmpty()) 0 else activeGoals.map { (it.currentValue.toFloat() / it.targetValue.coerceAtLeast(1)).coerceIn(0f, 1f) }.average().times(100).toInt()
     Column(Modifier.fillMaxWidth()) {
-        Text("INSIGHTS & REPORTS", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("INSIGHTS & REPORTS", color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(9.dp))
-        Text("Your progress, clearly.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Calculated from records saved on this device.", color = WsMuted, fontSize = 11.sp)
+        Text("Your progress, clearly.", color = wsText(), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("Calculated from records saved on this device.", color = wsMuted(), fontSize = 11.sp)
         Spacer(Modifier.height(18.dp))
         AnalyticsMetric("Tasks completed", completedTasks.toString() + " / " + tasks.size, if (tasks.isEmpty()) 0f else completedTasks.toFloat() / tasks.size)
         AnalyticsMetric("Active goal progress", if (activeGoals.isEmpty()) "No active goals" else averageGoalProgress.toString() + "% average", averageGoalProgress / 100f)
         AnalyticsMetric("Active habits", habits.size.toString(), null)
         AnalyticsMetric("Projects", projects.count { it.status == "Active" }.toString() + " active · " + projects.size + " total", null)
         Spacer(Modifier.height(14.dp))
-        Text("Finance by original currency", color = WsText, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Finance by original currency", color = wsText(), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
         val currencies = finance.map { it.currency }.distinct().sorted()
-        if (currencies.isEmpty()) Text("No transactions recorded yet.", color = WsMuted, fontSize = 11.sp)
+        if (currencies.isEmpty()) Text("No transactions recorded yet.", color = wsMuted(), fontSize = 11.sp)
         currencies.forEach { currency ->
             val rows = finance.filter { it.currency == currency }
             val income = rows.filter { it.type == "Income" }.sumOf { it.amountMinor }
@@ -384,19 +384,19 @@ fun NexoraAnalyticsScreen(database: NexoraDatabase, tasks: List<TaskEntity>) {
             WorkspaceRecord(currency, "Income " + income / 100.0 + " · Expenses " + expenses / 100.0 + " · Net " + (income - expenses) / 100.0, "View") { }
         }
         Spacer(Modifier.height(10.dp))
-        Text("No forecasts or exchange-rate conversions are shown until a verified source and calculation are available.", color = WsMuted, fontSize = 10.sp)
+        Text("No forecasts or exchange-rate conversions are shown until a verified source and calculation are available.", color = wsMuted(), fontSize = 10.sp)
     }
 }
 
 @Composable
 private fun AnalyticsMetric(label: String, value: String, progress: Float?) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(15.dp)).background(WsPanel).padding(14.dp)) {
-        Text(label, color = WsMuted, fontSize = 11.sp)
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(15.dp)).background(wsPanel()).padding(14.dp)) {
+        Text(label, color = wsMuted(), fontSize = 11.sp)
         Spacer(Modifier.height(4.dp))
-        Text(value, color = WsText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = wsText(), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         if (progress != null) {
             Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = WsAccent, trackColor = Color.White.copy(alpha = .08f))
+            LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = wsAccent(), trackColor = Color.White.copy(alpha = .08f))
         }
     }
 }
@@ -424,20 +424,20 @@ fun NexoraSearchScreen(database: NexoraDatabase, tasks: List<TaskEntity>) {
         query.isNotBlank() && (it.title.contains(query, ignoreCase = true) || it.detail.contains(query, ignoreCase = true) || it.type.contains(query, ignoreCase = true))
     }
     Column(Modifier.fillMaxWidth()) {
-        Text("GLOBAL SEARCH", color = WsAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text("GLOBAL SEARCH", color = wsAccent(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Spacer(Modifier.height(9.dp))
-        Text("Find anything.", color = WsText, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("Find anything.", color = wsText(), fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = WsAccent) },
+            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = wsAccent()) },
             placeholder = { Text("Search your local workspace") }
         )
         Spacer(Modifier.height(10.dp))
-        Text(if (query.isBlank()) "Search stays on this device." else hits.size.toString() + " matching records", color = WsMuted, fontSize = 11.sp)
+        Text(if (query.isBlank()) "Search stays on this device." else hits.size.toString() + " matching records", color = wsMuted(), fontSize = 11.sp)
         Spacer(Modifier.height(8.dp))
         if (query.isNotBlank() && hits.isEmpty()) WorkspaceEmpty("No matches found", "Try another title, category, or keyword.")
         else LazyColumn(Modifier.heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
