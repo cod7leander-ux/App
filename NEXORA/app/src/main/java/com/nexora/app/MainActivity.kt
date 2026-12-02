@@ -100,6 +100,8 @@ private fun NexoraApp() {
                     AiBanner { selected = "AI" }
                 } else if (selected == "AI") {
                     NexoraAiScreen(tasks.map { com.nexora.app.ai.AiTaskRecord(it.title, it.time, it.done) })
+                } else if (selected == "Goals") {
+                    NexoraGoalsHabitsScreen(NexoraDatabase.getInstance(context))
                 } else {
                     DestinationScreen(selected) { selected = "Home" }
                 }
