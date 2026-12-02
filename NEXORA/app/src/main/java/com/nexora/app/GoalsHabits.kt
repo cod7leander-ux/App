@@ -23,11 +23,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
-private val GhPanel = Color(0xFF171426)
-private val GhViolet = Color(0xFF9B70FF)
-private val GhLilac = Color(0xFFC6AEFF)
-private val GhMuted = Color(0xFF9690A8)
-private val GhWhite = Color(0xFFF7F4FF)
+private val GhPanel get() = LocalNexoraPalette.current.surface
+private val GhViolet get() = LocalNexoraPalette.current.accent
+private val GhLilac get() = LocalNexoraPalette.current.accentSoft
+private val GhMuted get() = LocalNexoraPalette.current.muted
+private val GhWhite get() = LocalNexoraPalette.current.text
 
 @Entity(tableName = "goals")
 data class GoalEntity(
